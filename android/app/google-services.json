@@ -7,6 +7,25 @@
   "client": [
     {
       "client_info": {
+        "mobilesdk_app_id": "1:964633436087:android:7c397b8d247ccd33b11232",
+        "android_client_info": {
+          "package_name": "com.srivyn.HireVyn"
+      }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyChjKRtaXC1gbgX2RVE0KD_G4CzFgZxM4I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
         "mobilesdk_app_id": "1:964633436087:android:70c07509085602c5b11232",
         "android_client_info": {
           "package_name": "com.srivyn.opzento"

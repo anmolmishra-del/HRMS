@@ -160,7 +160,7 @@ class OdooService {
         debugPrint('Error: $e');
         debugPrint('====================================================');
       } else {
-        debugPrint('OdooService: executeModelMethod silent exception for $model.$method (${e.toString().split('\n').first})');
+        debugPrint('OdooService: silent method call failed for $model.$method');
       }
 
       if (!silent && (errorStr.contains('socketexception') || 
@@ -359,7 +359,7 @@ class OdooService {
           'calendar_id',
           'date_from',
           'date_to',
-          'work_entry_type_id',
+          // 'work_entry_type_id',
         ],
         'order': 'date_from asc',
       },
@@ -520,19 +520,58 @@ class OdooService {
   }
 
   /// Creates a new leave request.
-  Future<int> createLeaveRequest(Map<String, dynamic> data) async {
+  Future<int> createLeaveRequest(Map<String, dynamic> data, {int? employeeId}) async {
     final sanitizedData = Map<String, dynamic>.from(data);
     sanitizedData.forEach((key, value) {
       if (value == null) {
         sanitizedData[key] = false;
       }
     });
-    final response = await executeModelMethod(
-      'hr.leave',
-      'create',
-      [sanitizedData],
-    );
-    return response is int ? response : 0;
+
+    final Map<String, dynamic> contextMap = {
+      'mail_create_nosubscribe': true,
+    };
+    final targetEmpId = employeeId ?? (sanitizedData['employee_id'] is int ? sanitizedData['employee_id'] as int : null);
+    if (targetEmpId != null && targetEmpId > 0) {
+      contextMap['employee_id'] = targetEmpId;
+      contextMap['default_employee_id'] = targetEmpId;
+    }
+    if (sanitizedData['date_from'] != null && sanitizedData['date_from'] != false) {
+      contextMap['default_date_from'] = sanitizedData['date_from'];
+    }
+    if (sanitizedData['date_to'] != null && sanitizedData['date_to'] != false) {
+      contextMap['default_date_to'] = sanitizedData['date_to'];
+    }
+
+    try {
+      final response = await executeModelMethod(
+        'hr.leave',
+        'create',
+        [sanitizedData],
+        kwargs: {'context': contextMap},
+        silent: true,
+      );
+      if (response is int) return response;
+      if (response is List && response.isNotEmpty && response.first is int) return response.first;
+    } catch (e) {
+      debugPrint('createLeaveRequest standard create failed: $e. Trying Odoo 17/18 web_save fallback...');
+      try {
+        final response = await executeModelMethod(
+          'hr.leave',
+          'web_save',
+          [[], sanitizedData],
+          kwargs: {'context': contextMap},
+          silent: true,
+        );
+        if (response is List && response.isNotEmpty && response.first is Map && response.first['id'] != null) {
+          return response.first['id'] as int;
+        }
+      } catch (we) {
+        debugPrint('createLeaveRequest web_save fallback error: $we');
+        rethrow;
+      }
+    }
+    return 0;
   }
 
   /// Executes a leave action (submit, cancel, etc.)
@@ -885,73 +924,91 @@ class OdooService {
   /// Fetches events from event.event.
   Future<List<dynamic>> fetchEvents() async {
     debugPrint('OdooService: fetchEvents - Requesting data from event.event');
-    final response = await executeModelMethod(
-      'event.event',
-      'search_read',
-      [],
-      kwargs: {
-        'fields': [
-          'id',
-          'name',
-          'date_begin',
-          'date_end',
-          'date_tz',
-          'lang',
-          'event_type_id',
-          'tag_ids',
-          'organizer_id',
-          'user_id',
-          'company_id',
-          'address_id',
-          'website_published',
-          'website_visibility',
-          'seats_limited',
-          'seats_max',
-          'seats_taken',
-          'badge_format',
-          'badge_image',
-          'event_ticket_ids',
-          'question_ids',
-          'note',
-          'ticket_instructions'
-        ],
-        'order': 'date_begin asc',
-      },
-    );
-    return response is List ? response : [];
+    try {
+      final response = await executeModelMethod(
+        'event.event',
+        'search_read',
+        [],
+        kwargs: {
+          'fields': [
+            'id',
+            'name',
+            'date_begin',
+            'date_end',
+            'date_tz',
+            'lang',
+            'event_type_id',
+            'tag_ids',
+            'organizer_id',
+            'user_id',
+            'company_id',
+            'address_id',
+            'website_published',
+            'website_visibility',
+            'seats_limited',
+            'seats_max',
+            'seats_taken',
+            'badge_format',
+            'badge_image',
+            'event_ticket_ids',
+            'question_ids',
+            'note',
+            'ticket_instructions'
+          ],
+          'order': 'date_begin asc',
+        },
+        silent: true,
+      );
+      return response is List ? response : [];
+    } catch (e) {
+      debugPrint('OdooService: fetchEvents error: $e');
+      return [];
+    }
   }
 
   /// Fetches details for specific event tickets.
   Future<List<dynamic>> fetchEventTickets(List<int> ticketIds) async {
     if (ticketIds.isEmpty) return [];
-    final response = await executeModelMethod(
-      'event.event.ticket',
-      'search_read',
-      [],
-      kwargs: {
-        'domain': [['id', 'in', ticketIds]],
-        'fields': [
-          'id', 'name', 'product_id', 'description', 'price',
-          'start_sale_datetime', 'end_sale_datetime', 'seats_max', 'seats_reserved'
-        ],
-      },
-    );
-    return response is List ? response : [];
+    try {
+      final response = await executeModelMethod(
+        'event.event.ticket',
+        'search_read',
+        [],
+        kwargs: {
+          'domain': [['id', 'in', ticketIds]],
+          'fields': [
+            'id', 'name', 'product_id', 'description', 'price',
+            'start_sale_datetime', 'end_sale_datetime', 'seats_max', 'seats_reserved'
+          ],
+        },
+        silent: true,
+      );
+      return response is List ? response : [];
+    } catch (e) {
+      debugPrint('OdooService: fetchEventTickets error: $e');
+      return [];
+    }
   }
 
   /// Fetches details for specific event questions.
   Future<List<dynamic>> fetchEventQuestions(List<int> questionIds) async {
     if (questionIds.isEmpty) return [];
-    final response = await executeModelMethod(
-      'event.question',
-      'search_read',
-      [],
-      kwargs: {
-        'domain': [['id', 'in', questionIds]],
-        'fields': ['id', 'title', 'is_mandatory_answer', 'once_per_order', 'question_type', 'answer_ids'],
-      },
-    );
-    return response is List ? response : [];
+    try {
+      final response = await executeModelMethod(
+        'event.question',
+        'search_read',
+        [],
+        kwargs: {
+          'domain': [['id', 'in', questionIds]],
+          'fields': ['id', 'title', 'is_mandatory_answer', 'once_per_order', 'question_type', 'answer_ids'],
+        },
+        silent: true,
+      );
+      return response is List ? response : [];
+    } catch (e) {
+      debugPrint('OdooService: fetchEventQuestions error: $e');
+      return [];
+    }
   }
 
   /// Registers a user for an event.
@@ -974,13 +1031,20 @@ class OdooService {
       data['event_ticket_id'] = ticketId;
     }
 
-    final response = await executeModelMethod(
-      'event.registration',
-      'create',
-      [data],
-    );
-    return response is int ? response : 0;
+    try {
+      final response = await executeModelMethod(
+        'event.registration',
+        'create',
+        [data],
+        silent: true,
+      );
+      return response is int ? response : 0;
+    } catch (e) {
+      debugPrint('OdooService: eventRegister error: $e');
+      return 0;
+    }
   }
+
   /// Fetches registrations for the current user across all events or a specific event.
   Future<List<dynamic>> fetchUserRegistrations({int? partnerId, int? eventId}) async {
     final List<dynamic> domain = [];
@@ -993,16 +1057,21 @@ class OdooService {
     // Exclude cancelled registrations
     domain.add(['state', '!=', 'cancel']);
 
-    final response = await executeModelMethod(
-      'event.registration',
-      'search_read',
-      [],
-      kwargs: {
-        'domain': domain,
-        'fields': ['id', 'event_id', 'state', 'name', 'email', 'event_ticket_id'],
-      },
-    );
-    return response is List ? response : [];
+    try {
+      final response = await executeModelMethod(
+        'event.registration',
+        'search_read',
+        [],
+        kwargs: {
+          'domain': domain,
+          'fields': ['id', 'event_id', 'state', 'name', 'email', 'event_ticket_id'],
+        },
+        silent: true,
+      );
+      return response is List ? response : [];
+    } catch (_) {
+      return [];
+    }
   }
 
   /// Fetches document records from documents.document.

@@ -48,4 +48,18 @@ void main() {
 
     expect(url, 'https://example.com/it-declaration.pdf');
   });
+
+  test('fetchEmployeePayslips returns empty list gracefully on AccessError', () async {
+    final odoo = RecordingOdooService(handler: (model, method, args, kwargs) async {
+      if (model == 'hr.payslip') {
+        throw Exception("odoo.exceptions.AccessError: You are not allowed to access 'Pay Slip' (hr.payslip) records.");
+      }
+      return [];
+    });
+
+    final service = PayrollApiService(odoo);
+    final payslips = await service.fetchEmployeePayslips(968);
+
+    expect(payslips, isEmpty);
+  });
 }

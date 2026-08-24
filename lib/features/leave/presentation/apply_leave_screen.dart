@@ -51,8 +51,13 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       }
 
       // 2. Check against balance
-      final isUnpaid = _selectedType!.name.toLowerCase().contains('unpaid');
-      if (!isUnpaid && requestedDays > _selectedType!.remainingLeaves) {
+      final selectedNameLower = _selectedType!.name.toLowerCase();
+      final isUnpaidOrWfh = selectedNameLower.contains('unpaid') ||
+          selectedNameLower.contains('lop') ||
+          selectedNameLower.contains('wfh') ||
+          selectedNameLower.contains('work from home');
+          
+      if (!isUnpaidOrWfh && requestedDays > _selectedType!.remainingLeaves) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.insufficient_balance(requestedDays.toString(), _selectedType!.remainingLeaves.toString())),
@@ -66,14 +71,30 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       final employeeData = await prefs.getObject('employee_data');
       if (employeeData == null) return;
 
+      final startStr = DateFormat('yyyy-MM-dd').format(_startDate);
+      final endStr = DateFormat('yyyy-MM-dd').format(_endDate);
+
+      final dateFromUtc = DateTime(_startDate.year, _startDate.month, _startDate.day, 0, 0, 0)
+          .toUtc()
+          .toIso8601String()
+          .replaceAll('T', ' ')
+          .substring(0, 19);
+      final dateToUtc = DateTime(_endDate.year, _endDate.month, _endDate.day, 23, 59, 59)
+          .toUtc()
+          .toIso8601String()
+          .replaceAll('T', ' ')
+          .substring(0, 19);
+
       final data = {
         'holiday_status_id': _selectedType!.id,
         'employee_id': employeeData['id'],
-        'request_date_from': DateFormat('yyyy-MM-dd').format(_startDate),
-        'request_date_to': DateFormat('yyyy-MM-dd').format(_endDate),
-        'name': _descriptionController.text,
+        'request_date_from': startStr,
+        'request_date_to': endStr,
+        'date_from': dateFromUtc,
+        'date_to': dateToUtc,
+        'name': _descriptionController.text.trim().isEmpty ? 'Leave Request' : _descriptionController.text.trim(),
         'request_unit_half': _isHalfDay,
-        'request_date_from_period': _isHalfDay ? _halfDayPeriod : null,
+        'request_date_from_period': _isHalfDay ? _halfDayPeriod : false,
       };
 
       if (mounted) {
@@ -183,6 +204,29 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         ),
       );
     }
+    final availableTypes = <LeaveType>[];
+    final seenIds = <int>{};
+    for (final type in state.leaveTypes) {
+      if (seenIds.contains(type.id)) continue;
+      final nameLower = type.name.toLowerCase();
+      final isUnpaidOrWfh = nameLower.contains('unpaid') ||
+          nameLower.contains('lop') ||
+          nameLower.contains('wfh') ||
+          nameLower.contains('work from home');
+      if (type.remainingLeaves > 0 || isUnpaidOrWfh) {
+        seenIds.add(type.id);
+        availableTypes.add(type);
+      }
+    }
+
+    LeaveType? matchedValue;
+    if (_selectedType != null) {
+      final matches = availableTypes.where((t) => t.id == _selectedType!.id);
+      if (matches.isNotEmpty) {
+        matchedValue = matches.first;
+      }
+    }
+
     return Container(
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
@@ -196,7 +240,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         ],
       ),
       child: DropdownButtonFormField<LeaveType>(
-        value: _selectedType,
+        value: matchedValue,
         dropdownColor: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
         style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
         decoration: InputDecoration(
@@ -205,9 +249,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           hintText: l10n.select_leave_type,
           hintStyle: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4)),
         ),
-        items: state.leaveTypes
-            .where((type) => type.remainingLeaves > 0 || type.name.toLowerCase().contains('unpaid'))
-            .map((type) {
+        items: availableTypes.map((type) {
           return DropdownMenuItem(value: type, child: Text(type.name));
         }).toList(),
         onChanged: (val) => setState(() => _selectedType = val),

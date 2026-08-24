@@ -61,86 +61,169 @@ class LeaveCubit extends Cubit<LeaveState> {
     }
   }
 
-  Future<void> applyLeave(Map<String, dynamic> data) async {
-    if (isClosed) return;
-    emit(state.copyWith(status: LeaveStatus.submitting));
-    final prefs = SharedPref();
-    final baseUrl = await prefs.getString('baseUrl');
-    final sessionObj = await prefs.getObject('session');
-    
-    if (baseUrl == null || sessionObj == null) {
-      if (!isClosed) emit(state.copyWith(status: LeaveStatus.failure, errorMessage: "Session expired"));
-      return;
-    } 
+Future<void> applyLeave(Map<String, dynamic> data) async {
+  if (isClosed) return;
 
-    final session = OdooSession.fromJson(sessionObj);
-    final odooService = OdooService(baseUrl, session: session);
+  emit(state.copyWith(status: LeaveStatus.submitting));
 
-    try {
-      // 1. Client-side duplicate / overlap validation check
-      final reqStartStr = data['request_date_from']?.toString();
-      final reqEndStr = data['request_date_to']?.toString();
-      if (reqStartStr != null && reqEndStr != null) {
-        final reqStart = DateTime.parse(reqStartStr);
-        final reqEnd = DateTime.parse(reqEndStr);
-        
-        final checkStart = DateTime(reqStart.year, reqStart.month, reqStart.day);
-        final checkEnd = DateTime(reqEnd.year, reqEnd.month, reqEnd.day);
+  final prefs = SharedPref();
+  final baseUrl = await prefs.getString('baseUrl');
+  final sessionObj = await prefs.getObject('session');
+  final employeeData = await prefs.getObject('employee_data');
 
-        final hasOverlap = state.leaves.any((leave) {
-          if (leave.state == 'refuse' || leave.state == 'cancel') return false;
-          if (leave.requestDateFrom == null || leave.requestDateTo == null) return false;
-
-          final leaveStart = DateTime(leave.requestDateFrom!.year, leave.requestDateFrom!.month, leave.requestDateFrom!.day);
-          final leaveEnd = DateTime(leave.requestDateTo!.year, leave.requestDateTo!.month, leave.requestDateTo!.day);
-
-          return (checkStart.isBefore(leaveEnd.add(const Duration(days: 1))) &&
-                  checkEnd.isAfter(leaveStart.subtract(const Duration(days: 1))));
-        });
-
-        if (hasOverlap) {
-          if (!isClosed) {
-            emit(state.copyWith(
-              status: LeaveStatus.failure,
-              errorMessage: "You have already applied for a leave or LOP on this date.",
-            ));
-          }
-          return;
-        }
-      }
-
-      // 2. Add 'state': 'draft' to the payload to ensure it is created in the draft stage
-      final requestData = Map<String, dynamic>.from(data);
-      requestData['state'] = 'draft';
-
-      final leaveId = await odooService.createLeaveRequest(requestData);
-      if (leaveId > 0) {
-        // Created directly in draft stage - no need to call action_draft
-        if (!isClosed) {
-          emit(state.copyWith(
-            status: LeaveStatus.submitted,
-            successMessage: "Leave request created in Draft stage successfully",
-          ));
-        }
-        
-        await fetchLeavesAndTypes();
-      } else {
-        throw Exception("Failed to create leave request");
-      }
-    } catch (e, stackTrace) {
-      debugPrint('LeaveCubit ERROR: $e');
-      if (!isClosed) {
-        emit(state.copyWith(
-          status: LeaveStatus.failure,
-          errorMessage: _getErrorMessage(e),
-        ));
-      }
-    } finally {
-      odooService.close();
+  if (baseUrl == null || sessionObj == null || employeeData == null) {
+    if (!isClosed) {
+      emit(state.copyWith(
+        status: LeaveStatus.failure,
+        errorMessage: "Session expired",
+      ));
     }
+    return;
   }
 
-  Future<void> cancelLeave(int leaveId) async {
+  final employeeId =
+      int.tryParse(employeeData['id']?.toString() ?? '0') ?? 0;
+
+  if (employeeId <= 0) {
+    if (!isClosed) {
+      emit(state.copyWith(
+        status: LeaveStatus.failure,
+        errorMessage: "Invalid employee information.",
+      ));
+    }
+    return;
+  }
+
+  final session = OdooSession.fromJson(sessionObj);
+  final odooService = OdooService(
+    baseUrl,
+    session: session,
+  );
+
+  try {
+    // ------------------------------------------------------------
+    // 1. Validate requested dates
+    // ------------------------------------------------------------
+
+    final reqStartStr = data['request_date_from']?.toString();
+    final reqEndStr = data['request_date_to']?.toString();
+
+    if (reqStartStr != null && reqEndStr != null) {
+      final reqStart = DateTime.parse(reqStartStr);
+      final reqEnd = DateTime.parse(reqEndStr);
+
+      final checkStart = DateTime(
+        reqStart.year,
+        reqStart.month,
+        reqStart.day,
+      );
+
+      final checkEnd = DateTime(
+        reqEnd.year,
+        reqEnd.month,
+        reqEnd.day,
+      );
+
+      final hasOverlap = state.leaves.any((leave) {
+        if (leave.state == 'refuse' || leave.state == 'cancel') {
+          return false;
+        }
+
+        if (leave.requestDateFrom == null ||
+            leave.requestDateTo == null) {
+          return false;
+        }
+
+        final leaveStart = DateTime(
+          leave.requestDateFrom!.year,
+          leave.requestDateFrom!.month,
+          leave.requestDateFrom!.day,
+        );
+
+        final leaveEnd = DateTime(
+          leave.requestDateTo!.year,
+          leave.requestDateTo!.month,
+          leave.requestDateTo!.day,
+        );
+
+        return !checkEnd.isBefore(leaveStart) &&
+            !checkStart.isAfter(leaveEnd);
+      });
+
+      if (hasOverlap) {
+        if (!isClosed) {
+          emit(state.copyWith(
+            status: LeaveStatus.failure,
+            errorMessage:
+                "You have already applied for a leave or LOP on this date.",
+          ));
+        }
+        return;
+      }
+    }
+
+    // ------------------------------------------------------------
+    // 2. Build payload
+    // ------------------------------------------------------------
+
+    final requestData = Map<String, dynamic>.from(data);
+
+    requestData['employee_id'] = employeeId;
+
+    // Don't manually force the state unless your Odoo customization
+    // specifically requires it.
+    requestData.remove('state');
+
+    debugPrint(
+      'LeaveCubit: Creating leave '
+      'employeeId=$employeeId '
+      'data=$requestData',
+    );
+
+    // ------------------------------------------------------------
+    // 3. Create leave
+    // ------------------------------------------------------------
+
+    final leaveId = await odooService.createLeaveRequest(
+      requestData,
+      employeeId: employeeId,
+    );
+
+    if (leaveId <= 0) {
+      throw Exception("Failed to create leave request.");
+    }
+
+    debugPrint(
+      'LeaveCubit: Leave created successfully: id=$leaveId',
+    );
+
+    // ------------------------------------------------------------
+    // 4. Do NOT automatically call action_draft
+    // ------------------------------------------------------------
+
+    if (!isClosed) {
+      emit(state.copyWith(
+        status: LeaveStatus.submitted,
+        successMessage:
+            "Leave request created successfully.",
+      ));
+    }
+
+    await fetchLeavesAndTypes();
+  } catch (e, stackTrace) {
+    debugPrint('LeaveCubit ERROR: $e');
+    debugPrintStack(stackTrace: stackTrace);
+
+    if (!isClosed) {
+      emit(state.copyWith(
+        status: LeaveStatus.failure,
+        errorMessage: _getErrorMessage(e),
+      ));
+    }
+  } finally {
+    odooService.close();
+  }
+} Future<void> cancelLeave(int leaveId) async {
     if (isClosed) return;
     final prefs = SharedPref();
     final baseUrl = await prefs.getString('baseUrl');
@@ -238,6 +321,12 @@ class LeaveCubit extends Cubit<LeaveState> {
   }
 
   String _getErrorMessage(Object e) {
+    final errStr = e.toString();
+    if (errStr.contains("doesn't have 'create' access") || 
+        errStr.contains("Time Off (hr.leave)") ||
+        errStr.contains("AccessError")) {
+      return "Your user account does not have permission to create leave requests in Odoo. Please ask your administrator to grant 'Time Off / User' access to your user account.";
+    }
     if (e is OdooException) {
       try {
         final data = e.error;

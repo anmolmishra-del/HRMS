@@ -218,7 +218,7 @@ class _AssetCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.surfaceVariant ?? Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                  color: Theme.of(context).colorScheme.surfaceVariant,
                   border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
                 ),
                 child: Row(
@@ -355,7 +355,7 @@ class _AssetDetailSheet extends StatelessWidget {
                       padding: const EdgeInsets.all(16),
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surfaceVariant ?? Theme.of(context).dividerColor.withValues(alpha: 0.1),
+                        color: Theme.of(context).colorScheme.surfaceVariant,
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Text(asset.note!, style: TextStyle(fontSize: 14, color: Theme.of(context).colorScheme.onSurface)),

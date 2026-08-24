@@ -1,4 +1,4 @@
-package com.example.hrms
+package com.srivyn.HireVyn
 
 import io.flutter.embedding.android.FlutterActivity
 

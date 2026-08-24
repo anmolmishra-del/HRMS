@@ -573,7 +573,7 @@ class ProfileScreen extends StatelessWidget {
                                                             top: 4,
                                                           ),
                                                       child: Text(
-                                                        line.description!,
+                                                        line.description!.replaceAll(RegExp(r'<[^>]*>'), ''),
                                                         style: TextStyle(
                                                           fontSize: 12,
                                                           color:

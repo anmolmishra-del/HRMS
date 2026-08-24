@@ -225,7 +225,7 @@ class ApplicationsCubit extends Cubit<ApplicationsState> {
         );
         if (stagesRes is List && stagesRes.isNotEmpty) {
           final loadedStages = stagesRes
-              .map((e) => e['name']?.toString()?.trim() ?? '')
+              .map((e) => e['name']?.toString().trim() ?? '')
               .where((name) => name.isNotEmpty && name.toLowerCase() != 'false')
               .toList();
           stages.addAll(loadedStages);

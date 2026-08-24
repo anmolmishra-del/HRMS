@@ -4,7 +4,6 @@ import 'package:odoo_rpc/odoo_rpc.dart';
 import 'package:flutter_app/features/maintenance/models/maintenance_equipment.dart';
 import 'package:flutter_app/network/odoo_service.dart';
 import 'package:flutter_app/core/utils/shared_pref.dart';
-import 'package:flutter_app/core/constants/api_config.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 enum MaintenanceStatus { initial, loading, success, failure, submitting, submitted }
@@ -83,19 +82,30 @@ class MaintenanceState extends Equatable {
 }
 
 class MaintenanceCubit extends Cubit<MaintenanceState> {
-  final OdooService _odooService = OdooService(ApiConfig.baseUrl);
+  late OdooService _odooService;
 
   MaintenanceCubit() : super(const MaintenanceState());
+
+  Future<void> _restoreSession() async {
+    final prefs = SharedPref();
+    final sessionData = await prefs.getObject('session');
+    final baseUrl = await prefs.getString('baseUrl');
+
+    if (sessionData == null || baseUrl == null || baseUrl.isEmpty) {
+      throw Exception('Session expired');
+    }
+
+    _odooService = OdooService(
+      baseUrl,
+      session: OdooSession.fromJson(sessionData),
+    );
+  }
 
   Future<void> fetchAssignedEquipment() async {
     emit(state.copyWith(status: MaintenanceStatus.loading));
     try {
+      await _restoreSession();
       final prefs = SharedPref();
-      final sessionData = await prefs.getObject('session');
-      if (sessionData != null) {
-        final session = OdooSession.fromJson(sessionData);
-        _odooService.setSession(session);
-      }
       
       final empIdStr = await prefs.getString('employee_id');
       final deptIdStr = await prefs.getString('department_id');
@@ -143,12 +153,7 @@ class MaintenanceCubit extends Cubit<MaintenanceState> {
 
   Future<void> fetchMasterData() async {
     try {
-      final prefs = SharedPref();
-      final sessionData = await prefs.getObject('session');
-      if (sessionData != null) {
-        final session = OdooSession.fromJson(sessionData);
-        _odooService.setSession(session);
-      }
+      await _restoreSession();
       
       final categories = await _odooService.fetchEquipmentCategories();
       final companies = await _odooService.fetchCompanies();
@@ -173,12 +178,7 @@ class MaintenanceCubit extends Cubit<MaintenanceState> {
   Future<void> createEquipment(Map<String, dynamic> data) async {
     emit(state.copyWith(status: MaintenanceStatus.submitting));
     try {
-      final prefs = SharedPref();
-      final sessionData = await prefs.getObject('session');
-      if (sessionData != null) {
-        final session = OdooSession.fromJson(sessionData);
-        _odooService.setSession(session);
-      }
+      await _restoreSession();
       
       await _odooService.createEquipment(data);
       emit(state.copyWith(status: MaintenanceStatus.submitted));

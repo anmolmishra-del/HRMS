@@ -46,12 +46,66 @@ class CurrentMonthCard extends StatelessWidget {
         // Determine category: Earning vs Deduction
         bool isDeduction = false;
         final category = line.categoryId;
+        final lowerCode = code.toLowerCase();
+        final lowerName = name.toLowerCase();
+
         if (category != null) {
           final catName = category.name.toLowerCase();
-          if (catName.contains('deduction') || code.contains('DED') || name.contains('deduction')) {
+          if (catName.contains('deduction') || catName.contains('ded') || catName.contains('tax') || catName.contains('statutory')) {
             isDeduction = true;
           }
-        } else if (code.contains('PT') || code.contains('TDS') || code.contains('IT') || name.contains('tax') || name.contains('deduction')) {
+        }
+        
+        if (!isDeduction) {
+          if (code.contains('DED') ||
+              code.contains('PT') ||
+              code.contains('TDS') ||
+              code.contains('IT') ||
+              code.contains('PF') ||
+              code.contains('EPF') ||
+              code.contains('ESI') ||
+              code.contains('TAX') ||
+              lowerCode.contains('pt') ||
+              lowerCode.contains('tds') ||
+              lowerCode.contains('pf') ||
+              lowerCode.contains('esi') ||
+              lowerCode.contains('epf') ||
+              lowerCode.contains('ded')) {
+            if (!code.contains('BASIC') &&
+                !code.contains('HRA') &&
+                !code.contains('ALLOW') &&
+                !code.contains('ALW') &&
+                !code.contains('SPECIAL') &&
+                !code.contains('CONVEY') &&
+                !code.contains('EARN') &&
+                !code.contains('GROSS') &&
+                !code.contains('NET')) {
+              isDeduction = true;
+            }
+          }
+        }
+
+        if (!isDeduction) {
+          if (lowerName.contains('deduction') ||
+              lowerName.contains('tax') ||
+              lowerName.contains('provident') ||
+              lowerName.contains('pf') ||
+              lowerName.contains('esi') ||
+              lowerName.contains('epf') ||
+              lowerName.contains('professional') ||
+              lowerName.contains('income tax') ||
+              lowerName.contains('tds') ||
+              lowerName.contains('loan') ||
+              lowerName.contains('advance') ||
+              lowerName.contains('lop') ||
+              lowerName.contains('loss of pay') ||
+              lowerName.contains('unpaid') ||
+              lowerName.contains('statutory')) {
+            isDeduction = true;
+          }
+        }
+
+        if (line.total < 0) {
           isDeduction = true;
         }
 
@@ -237,7 +291,7 @@ class CurrentMonthCard extends StatelessWidget {
                     children: [
                       _buildMiniCol(AppLocalizations.of(context)!.basic_pay, showSalary ? format(basicPay) : '₹ •••••', Colors.white),
                       _buildMiniCol(AppLocalizations.of(context)!.allowance, showSalary ? format(allowance) : '₹ •••••', Colors.white),
-                      _buildMiniCol(AppLocalizations.of(context)!.deductions, showSalary ? '- ${format(deductions)}' : '- ₹ •••••', const Color(0xFFFF8A8A)),
+                      _buildMiniCol(AppLocalizations.of(context)!.deductions, showSalary ? format(deductions) : '₹ •••••', const Color(0xFFFF8A8A)),
                     ],
                   ),
                 ],

@@ -14,6 +14,8 @@ class CustomTextFormField extends StatelessWidget {
   final Color? fillColor;
   final String? errorText;
   final String? initialValue;
+  final FocusNode? focusNode;
+  final VoidCallback? onTap;
 
   const CustomTextFormField({
     super.key,
@@ -29,6 +31,8 @@ class CustomTextFormField extends StatelessWidget {
     this.fillColor,
     this.errorText,
     this.initialValue,
+    this.focusNode,
+    this.onTap,
   });
 
   @override
@@ -61,6 +65,8 @@ class CustomTextFormField extends StatelessWidget {
           child: TextFormField(
             initialValue: initialValue,
             controller: controller,
+            focusNode: focusNode,
+            onTap: onTap,
             onChanged: onChanged,
             validator: validator,
             obscureText: obscureText,

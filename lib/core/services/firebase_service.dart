@@ -309,8 +309,9 @@ class AppFirebaseService {
       String? matchedType;
       if (mimeMatch != null && mimeMatch.groupCount >= 1) {
         final mime = mimeMatch.group(1)!;
-        if (mime.startsWith('image/')) matchedType = 'Sent an image';
-        else if (mime.startsWith('video/')) matchedType = 'Sent a video';
+        if (mime.startsWith('image/')) {
+          matchedType = 'Sent an image';
+        } else if (mime.startsWith('video/')) matchedType = 'Sent a video';
         else if (mime.startsWith('audio/')) matchedType = 'Sent an audio file';
         else if (mime.contains('pdf') || mime.contains('word') || mime.contains('excel') || mime.contains('powerpoint') || mime.contains('office') || mime.contains('sheet')) {
           matchedType = 'Sent a document';
@@ -319,8 +320,9 @@ class AppFirebaseService {
 
       // Fallback to FCM mimetype if available
       if (matchedType == null && mimetype != null && mimetype.isNotEmpty) {
-        if (mimetype.startsWith('image/')) matchedType = 'Sent an image';
-        else if (mimetype.startsWith('video/')) matchedType = 'Sent a video';
+        if (mimetype.startsWith('image/')) {
+          matchedType = 'Sent an image';
+        } else if (mimetype.startsWith('video/')) matchedType = 'Sent a video';
         else if (mimetype.startsWith('audio/')) matchedType = 'Sent an audio file';
         else if (mimetype.contains('pdf') || mimetype.contains('word') || mimetype.contains('excel') || mimetype.contains('powerpoint') || mimetype.contains('office') || mimetype.contains('sheet')) {
           matchedType = 'Sent a document';

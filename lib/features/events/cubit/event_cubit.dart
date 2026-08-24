@@ -71,13 +71,17 @@ class EventCubit extends Cubit<EventState> {
 
         final events = eventsRaw.map((json) => EventModel.fromJson(json)).toList();
 
-        // Fetch user's registrations
+        // Fetch user's registrations safely
         debugPrint('EventCubit: Fetching user registrations...');
-        final regResponse = await odooService.fetchUserRegistrations(partnerId: session.partnerId);
-        final registeredIds = regResponse
-            .map((reg) => (reg['event_id'] as List)[0] as int)
-            .toList();
-        debugPrint('EventCubit: ACTIVE registration event IDs from Odoo: $registeredIds');
+        List<int> registeredIds = [];
+        try {
+          final regResponse = await odooService.fetchUserRegistrations(partnerId: session.partnerId);
+          registeredIds = regResponse
+              .where((reg) => reg['event_id'] is List && (reg['event_id'] as List).isNotEmpty)
+              .map((reg) => (reg['event_id'] as List)[0] as int)
+              .toList();
+          debugPrint('EventCubit: ACTIVE registration event IDs from Odoo: $registeredIds');
+        } catch (_) {}
 
         if (!isClosed) {
           emit(state.copyWith(

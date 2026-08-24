@@ -309,92 +309,72 @@ class _SplashScreenState extends State<SplashScreen>
                               ),
 
                             // The logo itself: drop + bounce + float
-                            Transform.translate(
-                              offset:
-                                  Offset(0, _dropAnimation.value + floatOffset),
-                              child: Transform.scale(
-                                scale: _dropScale.value,
-                                child: FadeTransition(
-                                  opacity: _dropFade,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(16),
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: isDark
-                                            ? Colors.blueAccent
-                                                .withValues(alpha: 0.5)
-                                            : Colors.white,
-                                        width: 3,
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: isDark
-                                              ? Colors.blueAccent
-                                                  .withValues(alpha: 0.3)
-                                              : Colors.black
-                                                  .withValues(alpha: 0.1),
-                                          blurRadius: 30,
-                                          spreadRadius: 2,
-                                        ),
-                                      ],
-                                    ),
-                                    child: ClipOval(
-                                      child: Stack(
-                                        children: [
-                                          Image.asset(
-                                            AppImages.logo,
-                                            width: 80,
-                                            height: 80,
-                                          ),
-                                          // Shimmer sweep
-                                          if (_shimmerController.isAnimating)
-                                            Positioned.fill(
-                                              child: Transform.translate(
-                                                offset: Offset(
-                                                  -80 +
-                                                      _shimmerController.value *
-                                                          160,
-                                                  0,
-                                                ),
-                                                child: Transform.rotate(
-                                                  angle: 0.5,
-                                                  child: Container(
-                                                    width: 30,
-                                                    decoration: BoxDecoration(
-                                                      gradient: LinearGradient(
-                                                        colors: [
-                                                          Colors.white
-                                                              .withValues(
-                                                                  alpha: 0.0),
-                                                          Colors.white
-                                                              .withValues(
-                                                                  alpha: 0.35),
-                                                          Colors.white
-                                                              .withValues(
-                                                                  alpha: 0.0),
-                                                        ],
-                                                      ),
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                         Container(
+  width: 120,
+  height: 120,
+  decoration: BoxDecoration(
+    color: Colors.white,
+    shape: BoxShape.circle,
+    border: Border.all(
+      color: isDark
+          ? Colors.blueAccent.withValues(alpha: 0.5)
+          : Colors.white,
+      width: 3,
+    ),
+    boxShadow: [
+      BoxShadow(
+        color: isDark
+            ? Colors.blueAccent.withValues(alpha: 0.3)
+            : Colors.black.withValues(alpha: 0.1),
+        blurRadius: 30,
+        spreadRadius: 2,
+      ),
+    ],
+  ),
+  child: ClipOval(
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          AppImages.logo,
+          fit: BoxFit.cover, // fills the circle
+        ),
+
+        if (_shimmerController.isAnimating)
+          Positioned.fill(
+            child: Transform.translate(
+              offset: Offset(
+                -112 + _shimmerController.value * 224,
+                0,
+              ),
+              child: Transform.rotate(
+                angle: 0.5,
+                child: Container(
+                  width: 30,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.0),
+                        Colors.white.withValues(alpha: 0.35),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+  ),
+)
                           ],
                         ),
                       );
                     },
                   ),
 
-                  const SizedBox(height: 8),
+                  // const SizedBox(height: 8),
 
                   // App name + tagline
                   SlideTransition(
@@ -404,7 +384,7 @@ class _SplashScreenState extends State<SplashScreen>
                       child: Column(
                         children: [
                           const Text(
-                            "Opzento HR",
+                            "HireVyn",
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 32,

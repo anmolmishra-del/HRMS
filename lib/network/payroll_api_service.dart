@@ -99,6 +99,7 @@ class PayrollApiService {
           'order': 'date_to desc',
           'limit': 1,
         },
+        silent: true,
       );
 
       if (payslips is List && payslips.isNotEmpty) {
@@ -115,6 +116,7 @@ class PayrollApiService {
               ],
               'fields': ['name', 'code', 'total', 'category_id', 'appears_on_payslip'],
             },
+            silent: true,
           );
           if (lines is List) {
             payslip['lines'] = lines.where((l) => l['appears_on_payslip'] != false).toList();
@@ -122,9 +124,7 @@ class PayrollApiService {
         }
         return payslip;
       }
-    } catch (e) {
-      debugPrint('Error fetching latest payslip details: $e');
-    }
+    } catch (_) {}
     return null;
   }
 
@@ -143,6 +143,7 @@ class PayrollApiService {
           'order': 'id desc',
           'limit': 1,
         },
+        silent: true,
       );
       if (contracts is List && contracts.isNotEmpty) {
         return Map<String, dynamic>.from(contracts.first as Map);
@@ -417,10 +418,21 @@ class PayrollApiService {
 
   Future<Map<String, dynamic>> createPayslipDownloadWizard(Map<String, dynamic> vals) async {
     debugPrint('PayrollApiService: createPayslipDownloadWizard vals=$vals');
+    final Map<String, dynamic> updatedVals = Map<String, dynamic>.from(vals);
+    if (!updatedVals.containsKey('employee_id') || updatedVals['employee_id'] == null || updatedVals['employee_id'] == 0) {
+      final prefs = SharedPref();
+      final empIdStr = await prefs.getString('employee_id');
+      if (empIdStr != null && empIdStr.isNotEmpty) {
+        final empId = int.tryParse(empIdStr);
+        if (empId != null && empId > 0) {
+          updatedVals['employee_id'] = empId;
+        }
+      }
+    }
     final wizardId = await _odooService.executeModelMethod(
       'employee.payslip.download.wizard',
       'create',
-      [vals],
+      [updatedVals],
     );
 
     if (wizardId is int) {
@@ -681,6 +693,10 @@ class PayrollApiService {
 
   Future<List<dynamic>> fetchEmployeePayslips(int employeeId) async {
     debugPrint('PayrollApiService: fetchEmployeePayslips employeeId=$employeeId');
+    if (employeeId <= 0) {
+      debugPrint('PayrollApiService: fetchEmployeePayslips invalid employeeId=$employeeId');
+      return [];
+    }
     try {
       final response = await _odooService.executeModelMethod(
         'hr.payslip',
@@ -694,10 +710,10 @@ class PayrollApiService {
           'fields': ['id', 'name', 'date_from', 'date_to', 'line_ids'],
           'order': 'date_to desc',
         },
+        silent: true,
       );
       return response is List ? response : [];
-    } catch (e) {
-      debugPrint('Error fetching employee payslips: $e');
+    } catch (_) {
       return [];
     }
   }
@@ -717,6 +733,7 @@ class PayrollApiService {
             ],
             'fields': ['name', 'code', 'total', 'category_id', 'appears_on_payslip'],
           },
+          silent: true,
         );
         if (lines is List) {
           final updated = Map<String, dynamic>.from(payslip);

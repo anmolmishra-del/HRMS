@@ -2,6 +2,7 @@ import 'package:odoo_rpc/odoo_rpc.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_app/ats/features/profile/model/model_class.dart';
 import 'package:flutter_app/ats/utils/shared_ref.dart';
+import 'package:flutter_app/core/constants/api_config.dart';
 class OdooService {
   final String baseUrl;
   OdooClient _client;
@@ -116,7 +117,7 @@ Future<int?> getInternalUserGroupId() async {
         isSystem: sessionData['isSystem'] is bool
             ? sessionData['isSystem']
             : false,
-        dbName: sessionData['dbName']?.toString() ?? 'ftprotech',
+        dbName: sessionData['dbName']?.toString() ?? ApiConfig.dbName,
         serverVersion: sessionData['serverVersion']?.toString() ?? "",
       );
       setSession(session);

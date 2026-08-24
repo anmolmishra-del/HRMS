@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get welcome_title => 'Welcome to\nOpzento HR';
+  String get welcome_title => 'Welcome to\nHireVyn';
 
   @override
   String get welcome_subtitle =>
@@ -1441,13 +1441,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get total_worked => 'Total Worked';
 
   @override
-  String get good_morning => 'Good morning';
+  String get good_morning => 'Good Morning';
 
   @override
-  String get good_afternoon => 'Good afternoon';
+  String get good_afternoon => 'Good Afternoon';
 
   @override
-  String get good_evening => 'Good evening';
+  String get good_evening => 'Good Evening';
 
   @override
   String get ats_home => 'Home';

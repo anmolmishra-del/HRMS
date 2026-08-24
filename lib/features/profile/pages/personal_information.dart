@@ -6,8 +6,16 @@ import 'package:flutter_app/features/profile/models/employee_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_app/features/profile/cubit/profile_cubit.dart';
 import 'package:flutter_app/features/profile/cubit/profile_state.dart';
+import 'package:flutter_app/features/auth/login/cubit/login_cubit.dart';
+import 'package:flutter_app/features/notifications/cubit/notification_cubit.dart';
+import 'package:flutter_app/features/chat/cubit/chat_cubit.dart';
+import 'package:flutter_app/features/projects/cubit/projects_cubit.dart';
+import 'package:flutter_app/features/projects/cubit/project_tasks_cubit.dart';
+import 'package:flutter_app/features/leave/cubit/leave_cubit.dart';
+import 'package:flutter_app/features/events/cubit/event_cubit.dart';
+import 'package:flutter_app/features/profile/cubit/holiday_cubit.dart';
+import 'package:flutter_app/routes.dart';
 import 'package:flutter_app/l10n/app_localizations.dart';
-
 import 'package:flutter_app/core/widget/loading_overlay.dart';
 
 class ProfileFullDetailsPage extends StatelessWidget {
@@ -101,6 +109,30 @@ class ProfileFullDetailsPage extends StatelessWidget {
                       _buildInfoRow(context, Icons.home_outlined, AppColors.primaryPurple, l10n.residential_address, employee.address),
                       _buildInfoRow(context, Icons.pin_drop_outlined, AppColors.teal, l10n.permanent_address, employee.permanentAddress),
                     ]),
+                    const SizedBox(height: 32),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                      child: SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: ElevatedButton.icon(
+                          onPressed: () => _handleLogout(context, l10n),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red.shade50,
+                            foregroundColor: Colors.redAccent,
+                            elevation: 0,
+                            side: BorderSide(color: Colors.redAccent.withValues(alpha: 0.3)),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          ),
+                          icon: const Icon(Icons.logout, color: Colors.redAccent),
+                          label: Text(
+                            l10n.logout,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.redAccent),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
                   ],
                 ),
               );
@@ -356,5 +388,43 @@ class ProfileFullDetailsPage extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _handleLogout(BuildContext context, AppLocalizations l10n) async {
+    final shouldLogout = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(l10n.logout),
+        content: Text(l10n.logout_confirm_q),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l10n.cancel, style: const TextStyle(color: Colors.grey)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l10n.logout, style: const TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+
+    if (shouldLogout != true || !context.mounted) return;
+
+    await context.read<LoginCubit>().logout();
+    if (context.mounted) {
+      context.read<ChatCubit>().clearData();
+      context.read<NotificationCubit>().clearData();
+      context.read<ProjectsCubit>().clearData();
+      context.read<ProjectTasksCubit>().clearData();
+      context.read<LeaveCubit>().clearData();
+      context.read<EventCubit>().clearData();
+      context.read<HolidayCubit>().clearData();
+      context.read<ProfileCubit>().resetProfile();
+      Navigator.of(context).pushNamedAndRemoveUntil(
+        Routes.login,
+        (route) => false,
+      );
+    }
   }
 }

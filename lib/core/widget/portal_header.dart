@@ -115,7 +115,7 @@ class _PortalHeaderState extends State<PortalHeader> {
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Image.asset(
-                            'assets/images/opsen.png',
+                            'assets/images/2.png',
                             height: 32,
                             width: 32,
                             fit: BoxFit.contain,

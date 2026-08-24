@@ -11,6 +11,9 @@ class LoginState extends Equatable {
   final bool obscurePassword;
   final String? usernameError;
   final String? passwordError;
+  final String selectedEnvKey;
+  final String envKeyword;
+  final bool isEnvLoading;
 
   const LoginState({
     this.status = LoginStatus.initial,
@@ -21,6 +24,9 @@ class LoginState extends Equatable {
     this.obscurePassword = true,
     this.usernameError,
     this.passwordError,
+    this.selectedEnvKey = 'sriv_uat',
+    this.envKeyword = 'sriv',
+    this.isEnvLoading = false,
   });
 
   LoginState copyWith({
@@ -32,6 +38,9 @@ class LoginState extends Equatable {
     bool? obscurePassword,
     String? usernameError,
     String? passwordError,
+    String? selectedEnvKey,
+    String? envKeyword,
+    bool? isEnvLoading,
   }) {
     return LoginState(
       status: status ?? this.status,
@@ -42,6 +51,9 @@ class LoginState extends Equatable {
       obscurePassword: obscurePassword ?? this.obscurePassword,
       usernameError: usernameError, // Allow null to clear error
       passwordError: passwordError, // Allow null to clear error
+      selectedEnvKey: selectedEnvKey ?? this.selectedEnvKey,
+      envKeyword: envKeyword ?? this.envKeyword,
+      isEnvLoading: isEnvLoading ?? this.isEnvLoading,
     );
   }
 
@@ -55,5 +67,8 @@ class LoginState extends Equatable {
         obscurePassword,
         usernameError,
         passwordError,
+        selectedEnvKey,
+        envKeyword,
+        isEnvLoading,
       ];
 }

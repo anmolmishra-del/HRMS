@@ -118,14 +118,32 @@ class InOutReportPage extends StatelessWidget {
       bool stillWorking = false;
       
       for (final rec in dayRecords) {
-        totalWorkedHours += (rec['worked_hours'] ?? 0.0).toDouble();
+        double wHours = (rec['worked_hours'] ?? 0.0).toDouble();
+        final checkInVal = rec['check_in'];
+        final checkOutVal = rec['check_out'];
+        if (checkInVal != null) {
+          try {
+            final inTime = DateTime.parse("${checkInVal.toString().replaceAll(' ', 'T')}Z").toLocal();
+            if (checkOutVal != null && checkOutVal != false && checkOutVal.toString().isNotEmpty) {
+              if (wHours <= 0.0) {
+                final outTime = DateTime.parse("${checkOutVal.toString().replaceAll(' ', 'T')}Z").toLocal();
+                final diffSec = outTime.difference(inTime).inSeconds;
+                if (diffSec > 0) wHours = diffSec / 3600.0;
+              }
+            } else {
+              stillWorking = true;
+              if (wHours <= 0.0) {
+                final diffSec = DateTime.now().difference(inTime).inSeconds;
+                if (diffSec > 0) wHours = diffSec / 3600.0;
+              }
+            }
+          } catch (_) {}
+        }
+        totalWorkedHours += wHours;
         totalOvertimeHours += (rec['overtime_hours'] ?? 0.0).toDouble();
         totalValidatedOT += (rec['validated_overtime_hours'] ?? 0.0).toDouble();
         
-        final checkOutVal = rec['check_out'];
-        if (checkOutVal == null || checkOutVal == false || checkOutVal.toString().isEmpty) {
-          stillWorking = true;
-        } else {
+        if (checkOutVal != null && checkOutVal != false && checkOutVal.toString().isNotEmpty) {
           final DateTime outTime = DateTime.parse("${checkOutVal.toString().replaceAll(' ', 'T')}Z").toLocal();
           if (latestCheckOut == null || outTime.isAfter(latestCheckOut)) {
             latestCheckOut = outTime;
@@ -339,7 +357,6 @@ class _AttendanceCard extends StatelessWidget {
     // Extract raw data from the Odoo response map
     final rawCheckIn = record['check_in'];
     final rawCheckOut = record['check_out'];
-    final workedHours = (record['worked_hours'] ?? 0.0).toDouble();
     final overtimeHours = (record['overtime_hours'] ?? 0.0).toDouble();
     final validatedOT = (record['validated_overtime_hours'] ?? 0.0).toDouble();
     
@@ -362,10 +379,24 @@ class _AttendanceCard extends StatelessWidget {
 
     final bool isClosed = checkOut != null;
 
-    double displayWorkedHours = workedHours;
-    if (!isClosed) {
-      displayWorkedHours = DateTime.now().difference(checkIn).inSeconds / 3600.0;
-      if (displayWorkedHours < 0) displayWorkedHours = 0.0;
+    double displayWorkedHours = 0.0;
+    final entriesList = record['entries'] as List? ?? [record];
+    for (var e in entriesList) {
+      final eInVal = e['check_in'];
+      if (eInVal != null && eInVal != false) {
+        final eIn = DateTime.parse("${eInVal.toString().replaceAll(' ', 'T')}Z").toLocal();
+        final eOutVal = e['check_out'];
+        final eOut = (eOutVal != null && eOutVal != false && eOutVal.toString().isNotEmpty)
+            ? DateTime.parse("${eOutVal.toString().replaceAll(' ', 'T')}Z").toLocal()
+            : null;
+        double h = (e['worked_hours'] ?? 0.0).toDouble();
+        if (h <= 0.0 && eOut != null) {
+          h = eOut.difference(eIn).inSeconds / 3600.0;
+        } else if (eOut == null) {
+          h = DateTime.now().difference(eIn).inSeconds / 3600.0;
+        }
+        if (h > 0) displayWorkedHours += h;
+      }
     }
 
     // Check if location data was captured

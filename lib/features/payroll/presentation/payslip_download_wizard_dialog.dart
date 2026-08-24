@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
 import 'package:flutter_app/network/payroll_api_service.dart';
 import 'package:flutter_app/l10n/app_localizations.dart';
+import 'package:flutter_app/core/utils/shared_pref.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_app/features/profile/cubit/profile_cubit.dart';
 
 class PayslipDownloadWizardDialog extends StatefulWidget {
   const PayslipDownloadWizardDialog({super.key});
@@ -142,14 +145,27 @@ class _PayslipDownloadWizardDialogState extends State<PayslipDownloadWizardDialo
     }
   }
 
+  Future<int?> _getLoggedInEmployeeId() async {
+    int? empId = context.read<ProfileCubit>().state.employee?.id;
+    if (empId == null || empId <= 0) {
+      final prefs = SharedPref();
+      final empIdStr = await prefs.getString('employee_id');
+      if (empIdStr != null && empIdStr.isNotEmpty) {
+        empId = int.tryParse(empIdStr);
+      }
+    }
+    return empId;
+  }
+
   Future<void> _updatePayslipCount() async {
     if (_selectedPeriodId == null || _apiService == null) return;
     try {
-      // Mock create wizard to fetch dynamic compute payslip count
+      final empId = await _getLoggedInEmployeeId();
       final wizard = await _apiService!.createPayslipDownloadWizard({
         'download_type': _downloadType,
         'period_id': _selectedPeriodId,
         'period_line': _downloadType == 'single' ? _selectedPeriodLineId : false,
+        if (empId != null && empId > 0) 'employee_id': empId,
       });
       setState(() {
         _payslipCount = wizard['payslip_count'] as int? ?? 0;
@@ -163,10 +179,12 @@ class _PayslipDownloadWizardDialogState extends State<PayslipDownloadWizardDialo
     if (_selectedPeriodId == null || _apiService == null) return;
     setState(() => _isLoading = true);
     try {
+      final empId = await _getLoggedInEmployeeId();
       final wizard = await _apiService!.createPayslipDownloadWizard({
         'download_type': _downloadType,
         'period_id': _selectedPeriodId,
         'period_line': _downloadType == 'single' ? _selectedPeriodLineId : false,
+        if (empId != null && empId > 0) 'employee_id': empId,
       });
       final wizardId = wizard['id'] as int;
       final url = await _apiService!.actionDownloadPayslips(wizardId);

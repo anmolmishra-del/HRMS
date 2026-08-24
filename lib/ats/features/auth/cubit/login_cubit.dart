@@ -68,9 +68,9 @@ class AtsLoginCubit extends Cubit<AtsLoginState> {
     debugPrint('Input Username: $username');
     debugPrint('Input Password: $password');
 
-    const baseUrl = ApiConfig.baseUrl;
+    final baseUrl = ApiConfig.baseUrl;
     debugPrint('Using Base URL: $baseUrl');
-    const db = ApiConfig.dbName;
+    final db = ApiConfig.dbName;
     debugPrint('Using Database: $db');
     final odooService = OdooService(baseUrl);
 
@@ -88,6 +88,7 @@ class AtsLoginCubit extends Cubit<AtsLoginState> {
       await prefs.saveObject('session', session);
       await prefs.saveString('baseUrl', baseUrl);
       await prefs.saveString('db', db);
+      
       await prefs.saveObject('port', 8072); // Example port value
       await prefs.saveBool('isLoggedIn', true);
       await prefs.saveBool('rememberMe', state.rememberMe);

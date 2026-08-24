@@ -70,7 +70,7 @@ class _AppPendulumLoaderState extends State<AppPendulumLoader> with SingleTicker
                 ),
                 child: ClipOval(
                   child: Image.asset(
-                    'assets/images/opsen.png',
+                    'assets/images/2.png',
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       // Fallback icon in case image is missing

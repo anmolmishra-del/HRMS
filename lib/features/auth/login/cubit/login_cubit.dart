@@ -28,6 +28,36 @@ class LoginCubit extends Cubit<LoginState> {
     ));
   }
 
+  Future<void> onEnvironmentChanged(String envKey) async {
+    emit(state.copyWith(selectedEnvKey: envKey, isEnvLoading: true));
+    await Future.delayed(const Duration(milliseconds: 300));
+    final matchedEnv = ApiConfig.getByKey(envKey);
+    ApiConfig.setEnvironment(matchedEnv);
+    final prefs = SharedPref();
+    await prefs.saveString('saved_env_key', matchedEnv.key);
+    await prefs.saveString('saved_env_keyword', matchedEnv.keywords.first);
+    emit(state.copyWith(
+      selectedEnvKey: matchedEnv.key,
+      envKeyword: matchedEnv.keywords.first,
+      isEnvLoading: false,
+    ));
+  }
+
+  Future<void> onEnvironmentKeywordChanged(String keyword) async {
+    emit(state.copyWith(envKeyword: keyword, isEnvLoading: true));
+    await Future.delayed(const Duration(milliseconds: 300));
+    final matchedEnv = ApiConfig.getByKeyword(keyword);
+    ApiConfig.setEnvironment(matchedEnv);
+    final prefs = SharedPref();
+    await prefs.saveString('saved_env_key', matchedEnv.key);
+    await prefs.saveString('saved_env_keyword', keyword);
+    emit(state.copyWith(
+      selectedEnvKey: matchedEnv.key,
+      isEnvLoading: false,
+    ));
+    debugPrint('Environment switched by keyword "$keyword": ${matchedEnv.name} (${matchedEnv.baseUrl})');
+  }
+
   void togglePasswordVisibility() {
     emit(state.copyWith(obscurePassword: !state.obscurePassword));
   }
@@ -75,9 +105,11 @@ class LoginCubit extends Cubit<LoginState> {
     debugPrint('Input Username: $username');
     debugPrint('Input Password: $password');
 
-    const baseUrl = ApiConfig.baseUrl;
+    final env = ApiConfig.getByKey(state.selectedEnvKey);
+    final baseUrl = env.baseUrl;
+    final db = env.dbName;
+    debugPrint('Using Environment: ${env.name} (Key: ${env.key})');
     debugPrint('Using Base URL: $baseUrl');
-    const db = ApiConfig.dbName;
     debugPrint('Using Database: $db');
     final odooService = OdooService(baseUrl);
 
@@ -301,12 +333,18 @@ class LoginCubit extends Cubit<LoginState> {
     final rememberMe = await prefs.getBool('rememberMe') ?? false;
     final savedUsername = rememberMe ? (await prefs.getString('saved_username') ?? '') : '';
     final savedPassword = rememberMe ? (await prefs.getString('saved_password') ?? '') : '';
+    final savedEnvKey = await prefs.getString('saved_env_key') ?? 'sriv_uat';
+    final savedKeyword = await prefs.getString('saved_env_keyword') ?? 'sriv';
+    final matchedEnv = ApiConfig.getByKey(savedEnvKey);
+    ApiConfig.setEnvironment(matchedEnv);
 
-    // Initialize state with remembered credentials if available
+    // Initialize state with remembered credentials and environment if available
     emit(state.copyWith(
       rememberMe: rememberMe,
       username: savedUsername,
       password: savedPassword,
+      selectedEnvKey: savedEnvKey,
+      envKeyword: savedKeyword,
     ));
 
     final sessionData = await prefs.getObject('session');

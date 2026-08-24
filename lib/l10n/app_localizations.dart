@@ -105,7 +105,7 @@ abstract class AppLocalizations {
   /// No description provided for @welcome_title.
   ///
   /// In en, this message translates to:
-  /// **'Welcome to\nOpzento HR'**
+  /// **'Welcome to\nHireVyn'**
   String get welcome_title;
 
   /// No description provided for @welcome_subtitle.
@@ -2859,19 +2859,19 @@ abstract class AppLocalizations {
   /// No description provided for @good_morning.
   ///
   /// In en, this message translates to:
-  /// **'Good morning'**
+  /// **'Good Morning'**
   String get good_morning;
 
   /// No description provided for @good_afternoon.
   ///
   /// In en, this message translates to:
-  /// **'Good afternoon'**
+  /// **'Good Afternoon'**
   String get good_afternoon;
 
   /// No description provided for @good_evening.
   ///
   /// In en, this message translates to:
-  /// **'Good evening'**
+  /// **'Good Evening'**
   String get good_evening;
 
   /// No description provided for @ats_home.

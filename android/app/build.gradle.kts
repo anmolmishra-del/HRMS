@@ -28,7 +28,7 @@ if (keystorePropertiesFile.exists()) {
 
 android {
 
-    namespace = "com.srivyn.opzento"
+    namespace = "com.srivyn.HireVyn"
 
     compileSdk = flutter.compileSdkVersion
 
@@ -53,7 +53,7 @@ android {
 
     defaultConfig {
 
-        applicationId = "com.srivyn.opzento"
+        applicationId = "com.srivyn.HireVyn"
 
         minSdk =
             flutter.minSdkVersion

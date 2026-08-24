@@ -174,14 +174,34 @@ class AttendanceCubit extends Cubit<AttendanceState> {
           ['check_in', '<', _toUtcOdooString(todayEnd)],
           ['check_out', '!=', false],
         ],
-        'fields': ['worked_hours'],
+        'fields': ['worked_hours', 'check_in', 'check_out'],
       },
     );
 
     double total = 0.0;
-    if (finishedRecords != null) {
-      for (var record in (finishedRecords as List)) {
-        total += (record['worked_hours'] ?? 0.0).toDouble();
+    if (finishedRecords != null && finishedRecords is List) {
+      for (var record in finishedRecords) {
+        double wHours = 0.0;
+        if (record['worked_hours'] != null && record['worked_hours'] != false) {
+          wHours = double.tryParse(record['worked_hours'].toString()) ?? 0.0;
+        }
+        if (wHours <= 0.0 && record['check_in'] != null && record['check_out'] != null && record['check_out'] != false) {
+          try {
+            String inStr = record['check_in'].toString();
+            String outStr = record['check_out'].toString();
+            if (!inStr.endsWith('Z')) inStr = '${inStr.replaceAll(' ', 'T')}Z';
+            if (!outStr.endsWith('Z')) outStr = '${outStr.replaceAll(' ', 'T')}Z';
+            final dtIn = DateTime.parse(inStr);
+            final dtOut = DateTime.parse(outStr);
+            final diffSec = dtOut.difference(dtIn).inSeconds;
+            if (diffSec > 0) {
+              wHours = diffSec / 3600.0;
+            }
+          } catch (e) {
+            debugPrint('Error calculating worked_hours fallback: $e');
+          }
+        }
+        total += wHours;
       }
     }
     return total;
@@ -225,13 +245,19 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       );
 
       // Local state update
+      double sessionDurationBeforeCheckout = 0.0;
       if (!currentlyCheckedIn) {
         _currentCheckInTime = DateTime.now();
       } else {
+        sessionDurationBeforeCheckout = _calculateCurrentSessionHours();
         _currentCheckInTime = null;
       }
 
-      final baseHours = await _fetchBaseHours(odooService, empId);
+      double baseHours = await _fetchBaseHours(odooService, empId);
+      if (currentlyCheckedIn && baseHours <= 0.0 && sessionDurationBeforeCheckout > 0.0) {
+        baseHours = sessionDurationBeforeCheckout;
+      }
+
       final baseWeekly = await _fetchWeeklyHours(odooService, empId);
 
       List<double> liveWeekly = List.from(baseWeekly);
@@ -254,9 +280,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         successMessage: successMsg,
       ));
 
-      if (!currentlyCheckedIn) {
-        _startTicker();
-      }
+      _startTicker();
     } catch (e) {
       debugPrint('AttendanceCubit Toggle Error: $e');
       final errorMsg = e.toString().replaceAll('Exception: ', '');
@@ -332,7 +356,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
             ['check_in', '>=', _toUtcOdooString(monday)],
             ['check_in', '<', _toUtcOdooString(nextMonday)]
           ],
-          'fields': ['check_in', 'worked_hours'],
+          'fields': ['check_in', 'check_out', 'worked_hours'],
         },
       );
 
@@ -348,8 +372,17 @@ class AttendanceCubit extends Cubit<AttendanceState> {
             int dayIndex = checkIn.weekday - 1; // Monday is 0, Sunday is 6
             if (dayIndex >= 0 && dayIndex < 7) {
               double hours = 0.0;
-              if (rec['worked_hours'] != null) {
+              if (rec['worked_hours'] != null && rec['worked_hours'] != false) {
                 hours = double.tryParse(rec['worked_hours'].toString()) ?? 0.0;
+              }
+              if (hours <= 0.0 && rec['check_out'] != null && rec['check_out'] != false) {
+                try {
+                  String outStr = rec['check_out'].toString();
+                  if (!outStr.endsWith('Z')) outStr = '${outStr.replaceAll(' ', 'T')}Z';
+                  DateTime checkOut = DateTime.parse(outStr).toLocal();
+                  final diffSec = checkOut.difference(checkIn).inSeconds;
+                  if (diffSec > 0) hours = diffSec / 3600.0;
+                } catch (_) {}
               }
               weekHours[dayIndex] += hours;
             }

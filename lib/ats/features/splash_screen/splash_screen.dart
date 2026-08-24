@@ -380,7 +380,7 @@ class _SplashPageState extends State<SplashPage>
                   child: FadeTransition(
                     opacity: _textFade,
                     child: const Text(
-                      "Opzento ATS",
+                      "HireVyn ATS",
                       style: TextStyle(
                         fontSize: 36,
                         fontWeight: FontWeight.w800,
@@ -461,7 +461,7 @@ class _SplashPageState extends State<SplashPage>
               opacity: _taglineFade,
               child: Center(
                 child: Text(
-                  "Powered by Opzento",
+                  "Powered by HireVyn",
                   style: TextStyle(
                     fontSize: 12,
                     color: Colors.white.withValues(alpha: 0.4),
