@@ -66,12 +66,21 @@ class ApiConfig {
     }
     for (final env in environments) {
       for (final kw in env.keywords) {
-        if (kw.toLowerCase().contains(cleaned) || cleaned.contains(kw.toLowerCase())) {
+        if (kw.toLowerCase().contains(cleaned) ||
+            cleaned.contains(kw.toLowerCase())) {
           return env;
         }
       }
     }
     return defaultEnvironment;
+  }
+
+  static bool isValidKeyword(String? input) {
+    if (input == null) return false;
+    final cleaned = input.trim().toLowerCase();
+    return environments.any(
+      (env) => env.keywords.any((keyword) => keyword.toLowerCase() == cleaned),
+    );
   }
 
   static EnvironmentConfig getByKey(String? key) => getByKeyword(key);

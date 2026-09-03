@@ -279,7 +279,7 @@ abstract class AppLocalizations {
   /// No description provided for @aadhar_no.
   ///
   /// In en, this message translates to:
-  /// **'Aadhar No'**
+  /// **'Aadhaar No'**
   String get aadhar_no;
 
   /// No description provided for @pan_no.

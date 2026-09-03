@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_app/l10n/app_localizations.dart';
 import 'package:flutter_app/core/constants/app_images.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
-import 'package:flutter_app/core/constants/api_config.dart';
+import 'package:flutter_app/core/constants/api_config.dart'; 
 import 'package:flutter_app/features/auth/login/cubit/login_cubit.dart';
 import 'package:flutter_app/features/auth/login/cubit/login_state.dart';
 import 'package:flutter_app/features/main/presentation/main_page.dart';
@@ -65,7 +65,8 @@ class _LoginScreenState extends State<LoginScreen> {
               backgroundColor: AppColors.red,
               behavior: SnackBarBehavior.floating,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
+                borderRadius: BorderRadius.circular(10),
+              ),
             ),
           );
         }
@@ -89,10 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      AppColors.indigo,
-                      AppColors.brightBlue,
-                    ],
+                    colors: [AppColors.indigo, AppColors.brightBlue],
                   ),
                   borderRadius: const BorderRadius.only(
                     bottomLeft: Radius.circular(60),
@@ -125,13 +123,19 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: SafeArea(
                         bottom: false,
                         child: Padding(
-                          padding: const EdgeInsets.only(left: 24.0, right: 24.0, top: 24.0, bottom: 30.0),
+                          padding: const EdgeInsets.only(
+                            left: 24.0,
+                            right: 24.0,
+                            top: 24.0,
+                            bottom: 30.0,
+                          ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const SizedBox(height: 20),
                               Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Container(
                                     padding: const EdgeInsets.all(8),
@@ -139,7 +143,11 @@ class _LoginScreenState extends State<LoginScreen> {
                                       color: Colors.white.withOpacity(0.2),
                                       borderRadius: BorderRadius.circular(12),
                                     ),
-                                    child: Image.asset(AppImages.logo, width: 40, height: 40),
+                                    child: Image.asset(
+                                      AppImages.logo,
+                                      width: 40,
+                                      height: 40,
+                                    ),
                                   ),
                                   Row(
                                     children: [
@@ -184,13 +192,17 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Container(
                         padding: const EdgeInsets.fromLTRB(24, 40, 24, 24),
                         decoration: BoxDecoration(
-                          color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
+                          color:
+                              Theme.of(context).cardTheme.color ??
+                              Theme.of(context).colorScheme.surface,
                           borderRadius: const BorderRadius.only(
                             topRight: Radius.circular(60),
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Theme.of(context).shadowColor.withOpacity(0.1),
+                              color: Theme.of(
+                                context,
+                              ).shadowColor.withOpacity(0.1),
                               blurRadius: 20,
                               offset: const Offset(0, -5),
                             ),
@@ -214,62 +226,103 @@ class _LoginScreenState extends State<LoginScreen> {
                               buildWhen: (p, c) =>
                                   p.envKeyword != c.envKeyword ||
                                   p.selectedEnvKey != c.selectedEnvKey ||
-                                  p.isEnvLoading != c.isEnvLoading,
+                                  p.isEnvLoading != c.isEnvLoading ||
+                                  p.environmentError != c.environmentError,
                               builder: (context, state) {
-                                final matchedEnv = ApiConfig.getByKey(state.selectedEnvKey);
                                 return Container(
                                   margin: const EdgeInsets.only(bottom: 20),
                                   child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
                                             "Server Environment Keyword",
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
-                                              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withOpacity(0.6),
                                             ),
                                           ),
                                           if (state.isEnvLoading)
                                             const SizedBox(
                                               width: 14,
                                               height: 14,
-                                              child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.brightBlue),
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: AppColors.brightBlue,
+                                              ),
                                             ),
                                         ],
                                       ),
-                                      const SizedBox(height: 6),
                                       TextFormField(
                                         controller: _envKeywordController,
                                         maxLength: 4,
-                                        maxLengthEnforcement: MaxLengthEnforcement.enforced,
-                                        buildCounter: (context, {required currentLength, required isFocused, maxLength}) => null,
+                                        maxLengthEnforcement:
+                                            MaxLengthEnforcement.enforced,
+                                        buildCounter:
+                                            (
+                                              context, {
+                                              required currentLength,
+                                              required isFocused,
+                                              maxLength,
+                                            }) => null,
                                         inputFormatters: [
                                           LengthLimitingTextInputFormatter(4),
                                         ],
                                         decoration: InputDecoration(
                                           hintText: "Enter 4-letter code",
-                                          prefixIcon: const Icon(Icons.vpn_key_outlined, color: AppColors.brightBlue),
+                                          prefixIcon: const Icon(
+                                            Icons.vpn_key_outlined,
+                                            color: AppColors.brightBlue,
+                                          ),
                                           suffixIcon: state.isEnvLoading
                                               ? const Padding(
                                                   padding: EdgeInsets.all(12.0),
                                                   child: SizedBox(
                                                     width: 16,
                                                     height: 16,
-                                                    child: CircularProgressIndicator(strokeWidth: 2),
+                                                    child:
+                                                        CircularProgressIndicator(
+                                                          strokeWidth: 2,
+                                                        ),
                                                   ),
                                                 )
-                                              : const Icon(Icons.check_circle, color: Colors.green, size: 20),
-                                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                                              : const Icon(
+                                                  Icons.check_circle,
+                                                  color: Colors.green,
+                                                  size: 20,
+                                                ),
+                                          errorText: state.environmentError,
+                                          border: OutlineInputBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              16,
+                                            ),
+                                          ),
                                           filled: true,
-                                          fillColor: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
-                                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                                          fillColor:
+                                              Theme.of(
+                                                context,
+                                              ).cardTheme.color ??
+                                              Theme.of(
+                                                context,
+                                              ).colorScheme.surface,
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                horizontal: 16,
+                                                vertical: 12,
+                                              ),
                                         ),
                                         onChanged: (val) {
-                                          context.read<LoginCubit>().onEnvironmentKeywordChanged(val);
+                                          context
+                                              .read<LoginCubit>()
+                                              .onEnvironmentKeywordChanged(val);
                                         },
                                       ),
                                       const SizedBox(height: 8),
@@ -307,15 +360,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             // Username Field
                             BlocBuilder<LoginCubit, LoginState>(
-                              buildWhen: (p, c) => p.usernameError != c.usernameError || p.username != c.username,
+                              buildWhen: (p, c) =>
+                                  p.usernameError != c.usernameError ||
+                                  p.username != c.username,
                               builder: (context, state) {
                                 return CustomTextFormField(
-                                  initialValue: state.username.isNotEmpty ? state.username : null,
+                                  initialValue: state.username.isNotEmpty
+                                      ? state.username
+                                      : null,
                                   label: l10n.username,
                                   hintText: "Enter your ${l10n.username}",
                                   prefixIcon: Icons.alternate_email_rounded,
                                   focusNode: _usernameFocus,
-                                  onChanged: (v) => context.read<LoginCubit>().onUsernameChanged(v),
+                                  onChanged: (v) => context
+                                      .read<LoginCubit>()
+                                      .onUsernameChanged(v),
                                   errorText: state.usernameError,
                                 );
                               },
@@ -324,20 +383,34 @@ class _LoginScreenState extends State<LoginScreen> {
 
                             // Password Field
                             BlocBuilder<LoginCubit, LoginState>(
-                              buildWhen: (p, c) => p.obscurePassword != c.obscurePassword || p.passwordError != c.passwordError || p.password != c.password,
+                              buildWhen: (p, c) =>
+                                  p.obscurePassword != c.obscurePassword ||
+                                  p.passwordError != c.passwordError ||
+                                  p.password != c.password,
                               builder: (context, state) {
                                 return CustomTextFormField(
-                                  initialValue: state.password.isNotEmpty ? state.password : null,
+                                  initialValue: state.password.isNotEmpty
+                                      ? state.password
+                                      : null,
                                   label: l10n.password,
                                   hintText: "Enter your ${l10n.password}",
                                   prefixIcon: Icons.lock_outline_rounded,
                                   focusNode: _passwordFocus,
                                   obscureText: state.obscurePassword,
-                                  onChanged: (v) => context.read<LoginCubit>().onPasswordChanged(v),
+                                  onChanged: (v) => context
+                                      .read<LoginCubit>()
+                                      .onPasswordChanged(v),
                                   errorText: state.passwordError,
                                   suffixIcon: IconButton(
-                                    icon: Icon(state.obscurePassword ? Icons.visibility_off : Icons.visibility, color: Theme.of(context).iconTheme.color),
-                                    onPressed: () => context.read<LoginCubit>().togglePasswordVisibility(),
+                                    icon: Icon(
+                                      state.obscurePassword
+                                          ? Icons.visibility_off
+                                          : Icons.visibility,
+                                      color: Theme.of(context).iconTheme.color,
+                                    ),
+                                    onPressed: () => context
+                                        .read<LoginCubit>()
+                                        .togglePasswordVisibility(),
                                   ),
                                 );
                               },
@@ -350,7 +423,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 BlocBuilder<LoginCubit, LoginState>(
-                                  buildWhen: (p, c) => p.rememberMe != c.rememberMe,
+                                  buildWhen: (p, c) =>
+                                      p.rememberMe != c.rememberMe,
                                   builder: (context, state) {
                                     return Row(
                                       children: [
@@ -360,12 +434,26 @@ class _LoginScreenState extends State<LoginScreen> {
                                           child: Checkbox(
                                             value: state.rememberMe,
                                             activeColor: AppColors.brightBlue,
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-                                            onChanged: (v) => context.read<LoginCubit>().toggleRememberMe(v!),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                            onChanged: (v) => context
+                                                .read<LoginCubit>()
+                                                .toggleRememberMe(v!),
                                           ),
                                         ),
                                         const SizedBox(width: 8),
-                                        Text(l10n.remember_me, style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 14)),
+                                        Text(
+                                          l10n.remember_me,
+                                          style: TextStyle(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSurface
+                                                .withOpacity(0.6),
+                                            fontSize: 14,
+                                          ),
+                                        ),
                                       ],
                                     );
                                   },
@@ -379,7 +467,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             BlocBuilder<LoginCubit, LoginState>(
                               builder: (context, state) {
                                 if (state.status == LoginStatus.loading) {
-                                  return const Center(child: CircularProgressIndicator());
+                                  return const Center(
+                                    child: CircularProgressIndicator(),
+                                  );
                                 }
                                 return SizedBox(
                                   width: double.infinity,
@@ -390,12 +480,20 @@ class _LoginScreenState extends State<LoginScreen> {
                                       backgroundColor: AppColors.indigo,
                                       foregroundColor: Colors.white,
                                       elevation: 4,
-                                      shadowColor: AppColors.indigo.withOpacity(0.5),
-                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                      shadowColor: AppColors.indigo.withOpacity(
+                                        0.5,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(16),
+                                      ),
                                     ),
                                     child: Text(
                                       l10n.sign_in,
-                                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, letterSpacing: 1),
+                                      style: const TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 1,
+                                      ),
                                     ),
                                   ),
                                 );
@@ -411,7 +509,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   Text(
                                     l10n.powered_by,
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface.withOpacity(0.4),
                                       fontSize: 12,
                                       fontWeight: FontWeight.bold,
                                       letterSpacing: 1.5,
@@ -421,7 +521,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                   Text(
                                     "Srivyn Platforms",
                                     style: TextStyle(
-                                      color: Theme.of(context).colorScheme.onSurface,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurface,
                                       fontSize: 14,
                                       fontWeight: FontWeight.bold,
                                     ),
@@ -447,9 +549,9 @@ class _LoginScreenState extends State<LoginScreen> {
   void _handleLogin(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     context.read<LoginCubit>().login(
-          usernameErrorMsg: l10n.error_enter_username,
-          passwordErrorMsg: l10n.error_enter_password,
-        );
+      usernameErrorMsg: l10n.error_enter_username,
+      passwordErrorMsg: l10n.error_enter_password,
+    );
   }
 
   // Widget _buildEnvironmentSelector(BuildContext context, LoginState state) {
@@ -540,7 +642,13 @@ class _LoginScreenState extends State<LoginScreen> {
           children: [
             const Icon(Icons.language, color: AppColors.white, size: 18),
             const SizedBox(width: 8),
-            Text(langCode.toUpperCase(), style: const TextStyle(color: AppColors.white, fontWeight: FontWeight.bold)),
+            Text(
+              langCode.toUpperCase(),
+              style: const TextStyle(
+                color: AppColors.white,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
             const Icon(Icons.arrow_drop_down, color: AppColors.white),
           ],
         ),
@@ -548,7 +656,12 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  PopupMenuItem<String> _buildPopupMenuItem(BuildContext context, String label, String code, bool isActive) {
+  PopupMenuItem<String> _buildPopupMenuItem(
+    BuildContext context,
+    String label,
+    String code,
+    bool isActive,
+  ) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final activeColor = isDark ? Colors.white : AppColors.indigo;
     final inactiveColor = isDark ? Colors.white70 : AppColors.textPrimary;

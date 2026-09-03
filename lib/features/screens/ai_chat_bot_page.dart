@@ -179,30 +179,45 @@ class _AiChatBotPageState extends State<AiChatBotPage> {
 
   void _showSettingsDialog() {
     final textCtrl = TextEditingController(text: _apiKey ?? '');
+    final formKey = GlobalKey<FormState>();
     showDialog(
       context: context,
       builder: (ctx) {
         return AlertDialog(
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: const Text("Gemini AI API Configuration", style: TextStyle(fontWeight: FontWeight.bold)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                "Enter your Google Gemini API Key below. The key will be stored securely on your local device.",
-                style: TextStyle(fontSize: 13, color: Colors.grey),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: textCtrl,
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: "Gemini API Key",
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-                  prefixIcon: const Icon(Icons.key),
+          content: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  "Enter your Google Gemini API Key below. The key will be stored securely on your local device.",
+                  style: TextStyle(fontSize: 13, color: Colors.grey),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                TextFormField(
+                  controller: textCtrl,
+                  obscureText: true,
+                  autovalidateMode: AutovalidateMode.onUserInteraction,
+                  validator: (value) {
+                    final key = value?.trim() ?? '';
+                    if (key.isEmpty) {
+                      return 'Please enter your Gemini API key';
+                    }
+                    if (!key.startsWith('AIza') || key.length < 20) {
+                      return 'Enter a valid Gemini API key';
+                    }
+                    return null;
+                  },
+                  decoration: InputDecoration(
+                    labelText: "Gemini API Key",
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    prefixIcon: const Icon(Icons.key),
+                  ),
+                ),
+              ],
+            ),
           ),
           actions: [
             TextButton(
@@ -211,6 +226,9 @@ class _AiChatBotPageState extends State<AiChatBotPage> {
             ),
             ElevatedButton(
               onPressed: () async {
+                if (!(formKey.currentState?.validate() ?? false)) {
+                  return;
+                }
                 final messenger = ScaffoldMessenger.of(context);
                 final nav = Navigator.of(ctx);
                 await _saveApiKey(textCtrl.text.trim());

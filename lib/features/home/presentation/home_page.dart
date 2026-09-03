@@ -11,8 +11,6 @@ import 'package:flutter_app/core/utils/shared_pref.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
 import 'package:flutter_app/core/widget/portal_header.dart';
 import 'package:flutter_app/features/home/widgets/action_card.dart';
-import 'package:flutter_app/features/home/widgets/upcoming_events.dart';
-import 'package:flutter_app/features/home/widgets/upcoming_holidays.dart';
 import 'package:flutter_app/features/attendance/presentation/check_in_out.dart';
 import 'package:flutter_app/features/attendance/cubit/attendance_cubit.dart';
 import 'package:flutter_app/features/chat/cubit/chat_cubit.dart';

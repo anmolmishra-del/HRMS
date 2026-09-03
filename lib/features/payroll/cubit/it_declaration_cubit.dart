@@ -57,7 +57,9 @@ class ItDeclarationCubit extends Cubit<ItDeclarationState> {
     } catch (e) {
       emit(state.copyWith(
         status: ItDeclarationStatus.failure,
-        errorMessage: e.toString(),
+        errorMessage: _isDuplicateError(e)
+            ? 'An IT declaration already exists for this period and tax regime.'
+            : e.toString(),
       ));
     }
   }
@@ -73,6 +75,25 @@ class ItDeclarationCubit extends Cubit<ItDeclarationState> {
   }
 
   Future<void> createDeclaration(Map<String, dynamic> vals, int employeeId) async {
+    if (state.status == ItDeclarationStatus.submitting) {
+      return;
+    }
+
+    final periodId = _relationId(vals['period_id']);
+    final taxRegime = vals['tax_regime']?.toString().toLowerCase();
+    final alreadyExists = state.declarations.any((declaration) {
+      return _relationId(declaration['period_id']) == periodId &&
+          declaration['tax_regime']?.toString().toLowerCase() == taxRegime;
+    });
+
+    if (alreadyExists) {
+      emit(state.copyWith(
+        status: ItDeclarationStatus.failure,
+        errorMessage: 'An IT declaration already exists for this period and tax regime.',
+      ));
+      return;
+    }
+
     emit(state.copyWith(status: ItDeclarationStatus.submitting));
     try {
       final id = await _apiService.createItDeclaration(vals);
@@ -95,6 +116,20 @@ class ItDeclarationCubit extends Cubit<ItDeclarationState> {
         errorMessage: e.toString(),
       ));
     }
+  }
+
+  int? _relationId(dynamic value) {
+    if (value is List && value.isNotEmpty) {
+      return int.tryParse(value.first.toString());
+    }
+    return int.tryParse(value?.toString() ?? '');
+  }
+
+  bool _isDuplicateError(Object error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('duplicate records') &&
+        message.contains('period_id') &&
+        message.contains('tax_regime');
   }
 
   Future<void> updateDeclaration(int id, Map<String, dynamic> vals, int employeeId) async {

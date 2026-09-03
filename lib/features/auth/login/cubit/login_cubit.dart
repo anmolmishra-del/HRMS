@@ -11,21 +11,25 @@ class LoginCubit extends Cubit<LoginState> {
   LoginCubit() : super(const LoginState());
 
   void onUsernameChanged(String value) {
-    emit(state.copyWith(
-      username: value,
-      usernameError: null,
-      status: LoginStatus.initial,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        username: value,
+        usernameError: null,
+        status: LoginStatus.initial,
+        errorMessage: null,
+      ),
+    );
   }
 
   void onPasswordChanged(String value) {
-    emit(state.copyWith(
-      password: value,
-      passwordError: null,
-      status: LoginStatus.initial,
-      errorMessage: null,
-    ));
+    emit(
+      state.copyWith(
+        password: value,
+        passwordError: null,
+        status: LoginStatus.initial,
+        errorMessage: null,
+      ),
+    );
   }
 
   Future<void> onEnvironmentChanged(String envKey) async {
@@ -36,26 +40,55 @@ class LoginCubit extends Cubit<LoginState> {
     final prefs = SharedPref();
     await prefs.saveString('saved_env_key', matchedEnv.key);
     await prefs.saveString('saved_env_keyword', matchedEnv.keywords.first);
-    emit(state.copyWith(
-      selectedEnvKey: matchedEnv.key,
-      envKeyword: matchedEnv.keywords.first,
-      isEnvLoading: false,
-    ));
+    emit(
+      state.copyWith(
+        selectedEnvKey: matchedEnv.key,
+        envKeyword: matchedEnv.keywords.first,
+        isEnvLoading: false,
+      ),
+    );
   }
 
   Future<void> onEnvironmentKeywordChanged(String keyword) async {
     emit(state.copyWith(envKeyword: keyword, isEnvLoading: true));
     await Future.delayed(const Duration(milliseconds: 300));
+
+    final cleanedKeyword = keyword.trim().toLowerCase();
+    if (cleanedKeyword.length != 4) {
+      emit(
+        state.copyWith(
+          isEnvLoading: false,
+          environmentError: 'Enter a 4-letter environment code',
+        ),
+      );
+      return;
+    }
+
+    if (!ApiConfig.isValidKeyword(cleanedKeyword)) {
+      emit(
+        state.copyWith(
+          isEnvLoading: false,
+          environmentError: 'Invalid environment code',
+        ),
+      );
+      return;
+    }
+
     final matchedEnv = ApiConfig.getByKeyword(keyword);
     ApiConfig.setEnvironment(matchedEnv);
     final prefs = SharedPref();
     await prefs.saveString('saved_env_key', matchedEnv.key);
     await prefs.saveString('saved_env_keyword', keyword);
-    emit(state.copyWith(
-      selectedEnvKey: matchedEnv.key,
-      isEnvLoading: false,
-    ));
-    debugPrint('Environment switched by keyword "$keyword": ${matchedEnv.name} (${matchedEnv.baseUrl})');
+    emit(
+      state.copyWith(
+        selectedEnvKey: matchedEnv.key,
+        isEnvLoading: false,
+        clearEnvironmentError: true,
+      ),
+    );
+    debugPrint(
+      'Environment switched by keyword "$keyword": ${matchedEnv.name} (${matchedEnv.baseUrl})',
+    );
   }
 
   void togglePasswordVisibility() {
@@ -91,11 +124,23 @@ class LoginCubit extends Cubit<LoginState> {
       hasError = true;
     }
 
+    if (!ApiConfig.isValidKeyword(state.envKeyword)) {
+      emit(
+        state.copyWith(
+          errorMessage: 'Please enter a valid 4-letter environment code',
+          environmentError: 'Invalid environment code',
+        ),
+      );
+      return;
+    }
+
     if (hasError) {
-      emit(state.copyWith(
-        usernameError: usernameError,
-        passwordError: passwordError,
-      ));
+      emit(
+        state.copyWith(
+          usernameError: usernameError,
+          passwordError: passwordError,
+        ),
+      );
       return;
     }
 
@@ -122,7 +167,6 @@ class LoginCubit extends Cubit<LoginState> {
       debugPrint(
         'Method: authenticate - Result: Session ID ${session.id}, User ID ${session.userId}',
       );
-      
 
       final prefs = SharedPref();
       await prefs.saveObject('session', session);
@@ -188,7 +232,7 @@ class LoginCubit extends Cubit<LoginState> {
         // 'employment_type',
         'employee_type',
         'emp_type',
-        'company_id'
+        'company_id',
       ];
       for (final field in fieldsToFetch) {
         try {
@@ -197,23 +241,34 @@ class LoginCubit extends Cubit<LoginState> {
             'search_read',
             [],
             kwargs: {
-              'domain': [['id', '=', int.parse(empId)]],
+              'domain': [
+                ['id', '=', int.parse(empId)],
+              ],
               'fields': [field],
             },
             silent: true,
           );
-          if (res.isNotEmpty && res[0] is Map && res[0][field] != null && res[0][field] != false) {
+          if (res.isNotEmpty &&
+              res[0] is Map &&
+              res[0][field] != null &&
+              res[0][field] != false) {
             extraFields[field] = res[0][field];
           }
         } catch (e) {
-          debugPrint('Odoo field $field is invalid or not supported on this instance.');
+          debugPrint(
+            'Odoo field $field is invalid or not supported on this instance.',
+          );
         }
       }
-      debugPrint('Fetched extra employee fields successfully on login: $extraFields');
+      debugPrint(
+        'Fetched extra employee fields successfully on login: $extraFields',
+      );
 
       final employee = Map<String, dynamic>.from(employeeResponse);
       extraFields.forEach((key, value) {
-        if (!employee.containsKey(key) || employee[key] == null || employee[key] == false) {
+        if (!employee.containsKey(key) ||
+            employee[key] == null ||
+            employee[key] == false) {
           employee[key] = value;
         }
       });
@@ -246,14 +301,20 @@ class LoginCubit extends Cubit<LoginState> {
           'search_read',
           [],
           kwargs: {
-            'domain': [['id', '=', session.userId]],
+            'domain': [
+              ['id', '=', session.userId],
+            ],
             'fields': ['partner_id'],
           },
           silent: true,
         );
-        if (userRes.isNotEmpty && userRes[0] is Map && userRes[0]['partner_id'] is List) {
+        if (userRes.isNotEmpty &&
+            userRes[0] is Map &&
+            userRes[0]['partner_id'] is List) {
           actualPartnerId = userRes[0]['partner_id'][0] as int;
-          debugPrint('Fetched actual partner_id from res.users: $actualPartnerId');
+          debugPrint(
+            'Fetched actual partner_id from res.users: $actualPartnerId',
+          );
         }
       } catch (e) {
         debugPrint('Error fetching actual partner_id from res.users: $e');
@@ -266,15 +327,13 @@ class LoginCubit extends Cubit<LoginState> {
       try {
         final fcmToken = await AppFirebaseService().getFCMToken();
         if (fcmToken != null) {
-          debugPrint('FCM Token retrieved: $fcmToken. Updating Odoo res.users...');
-          await odooService.executeModelMethod(
-            'res.users',
-            'write',
-            [
-              [session.userId],
-              {'token': fcmToken}
-            ],
+          debugPrint(
+            'FCM Token retrieved: $fcmToken. Updating Odoo res.users...',
           );
+          await odooService.executeModelMethod('res.users', 'write', [
+            [session.userId],
+            {'token': fcmToken},
+          ]);
           debugPrint('FCM Token updated successfully in Odoo.');
         } else {
           debugPrint('FCM Token is null, skipping update.');
@@ -303,25 +362,21 @@ class LoginCubit extends Cubit<LoginState> {
       );
     } catch (e) {
       debugPrint('--- Login Process Failed: Unexpected Error ($e) ---');
-      
+
       String errorMsg = "An unexpected error occurred. Please try again later.";
       String errorStr = e.toString().toLowerCase();
-      
-      if (errorStr.contains('socketexception') || 
-          errorStr.contains('connection refused') || 
-          errorStr.contains('failed host lookup') || 
+
+      if (errorStr.contains('socketexception') ||
+          errorStr.contains('connection refused') ||
+          errorStr.contains('failed host lookup') ||
           errorStr.contains('clientexception') ||
           errorStr.contains('network') ||
           errorStr.contains('timeout')) {
-        errorMsg = "Authentication server is currently unavailable. Please check your connection or try again later.";
+        errorMsg =
+            "Authentication server is currently unavailable. Please check your connection or try again later.";
       }
 
-      emit(
-        state.copyWith(
-          status: LoginStatus.failure,
-          errorMessage: errorMsg,
-        ),
-      );
+      emit(state.copyWith(status: LoginStatus.failure, errorMessage: errorMsg));
     } finally {
       odooService.close();
       debugPrint('--- Odoo Client Closed ---');
@@ -331,27 +386,38 @@ class LoginCubit extends Cubit<LoginState> {
   Future<void> checkLoginStatus() async {
     final prefs = SharedPref();
     final rememberMe = await prefs.getBool('rememberMe') ?? false;
-    final savedUsername = rememberMe ? (await prefs.getString('saved_username') ?? '') : '';
-    final savedPassword = rememberMe ? (await prefs.getString('saved_password') ?? '') : '';
+    final savedUsername = rememberMe
+        ? (await prefs.getString('saved_username') ?? '')
+        : '';
+    final savedPassword = rememberMe
+        ? (await prefs.getString('saved_password') ?? '')
+        : '';
     final savedEnvKey = await prefs.getString('saved_env_key') ?? 'sriv_uat';
     final savedKeyword = await prefs.getString('saved_env_keyword') ?? 'sriv';
     final matchedEnv = ApiConfig.getByKey(savedEnvKey);
     ApiConfig.setEnvironment(matchedEnv);
 
     // Initialize state with remembered credentials and environment if available
-    emit(state.copyWith(
-      rememberMe: rememberMe,
-      username: savedUsername,
-      password: savedPassword,
-      selectedEnvKey: savedEnvKey,
-      envKeyword: savedKeyword,
-    ));
+    emit(
+      state.copyWith(
+        rememberMe: rememberMe,
+        username: savedUsername,
+        password: savedPassword,
+        selectedEnvKey: savedEnvKey,
+        envKeyword: savedKeyword,
+      ),
+    );
 
     final sessionData = await prefs.getObject('session');
     final isLoggedIn = await prefs.getBool('isLoggedIn') ?? false;
 
-    if (isLoggedIn && sessionData != null && sessionData is Map && sessionData.isNotEmpty) {
-      debugPrint('LoginCubit: Persistent session found. Auto-login successful.');
+    if (isLoggedIn &&
+        sessionData != null &&
+        sessionData is Map &&
+        sessionData.isNotEmpty) {
+      debugPrint(
+        'LoginCubit: Persistent session found. Auto-login successful.',
+      );
       emit(state.copyWith(status: LoginStatus.success));
     } else {
       debugPrint('LoginCubit: No saved session or not logged in.');
@@ -371,7 +437,7 @@ class LoginCubit extends Cubit<LoginState> {
     //     final session = OdooSession.fromJson(sessionData);
     //     final odooService = OdooService(baseUrl);
     //     odooService.setSession(session);
-        
+
     //     debugPrint('Clearing FCM token from Odoo res.users for userId ${session.userId}...');
     //     await odooService.executeModelMethod(
     //       'res.users',
@@ -392,15 +458,21 @@ class LoginCubit extends Cubit<LoginState> {
     await _clearSessionData(prefs);
 
     final rememberMe = await prefs.getBool('rememberMe') ?? false;
-    final savedUsername = rememberMe ? (await prefs.getString('saved_username') ?? '') : '';
-    final savedPassword = rememberMe ? (await prefs.getString('saved_password') ?? '') : '';
+    final savedUsername = rememberMe
+        ? (await prefs.getString('saved_username') ?? '')
+        : '';
+    final savedPassword = rememberMe
+        ? (await prefs.getString('saved_password') ?? '')
+        : '';
 
-    emit(LoginState(
-      status: LoginStatus.initial,
-      rememberMe: rememberMe,
-      username: savedUsername,
-      password: savedPassword,
-    ));
+    emit(
+      LoginState(
+        status: LoginStatus.initial,
+        rememberMe: rememberMe,
+        username: savedUsername,
+        password: savedPassword,
+      ),
+    );
     debugPrint('--- Logout Process Complete ---');
   }
 

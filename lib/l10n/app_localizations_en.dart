@@ -98,7 +98,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passport_no => 'Passport No';
 
   @override
-  String get aadhar_no => 'Aadhar No';
+  String get aadhar_no => 'Aadhaar No';
 
   @override
   String get pan_no => 'PAN No';

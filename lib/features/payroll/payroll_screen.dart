@@ -276,6 +276,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
         final employeeName = profileState.employee?.name ?? 'Employee';
 
         return Scaffold(
+          
           appBar: AppBar(
             title: Text(
               AppLocalizations.of(context)!.my_pay,

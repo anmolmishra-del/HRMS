@@ -30,7 +30,7 @@ class CheckInOutCard extends StatelessWidget {
             SnackBar(
               content: Text(errorText),
               backgroundColor: AppColors.dangerRed,
-              behavior: SnackBarBehavior.floating,
+              behavior: SnackBarBehavior.fixed,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           );
@@ -44,7 +44,7 @@ class CheckInOutCard extends StatelessWidget {
             SnackBar(
               content: Text(successText),
               backgroundColor: AppColors.successGreen,
-              behavior: SnackBarBehavior.floating,
+              behavior: SnackBarBehavior.fixed,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
           );

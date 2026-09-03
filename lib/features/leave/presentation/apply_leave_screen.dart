@@ -112,6 +112,8 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
     final l10n = AppLocalizations.of(context)!;
     return BlocListener<LeaveCubit, LeaveState>(
       listener: (context, state) {
+          if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+
         if (state.status == LeaveStatus.submitted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.successMessage ?? "Success"), backgroundColor: Colors.green),

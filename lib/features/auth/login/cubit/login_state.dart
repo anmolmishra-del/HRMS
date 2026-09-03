@@ -11,6 +11,7 @@ class LoginState extends Equatable {
   final bool obscurePassword;
   final String? usernameError;
   final String? passwordError;
+  final String? environmentError;
   final String selectedEnvKey;
   final String envKeyword;
   final bool isEnvLoading;
@@ -24,6 +25,7 @@ class LoginState extends Equatable {
     this.obscurePassword = true,
     this.usernameError,
     this.passwordError,
+    this.environmentError,
     this.selectedEnvKey = 'sriv_uat',
     this.envKeyword = 'sriv',
     this.isEnvLoading = false,
@@ -38,6 +40,8 @@ class LoginState extends Equatable {
     bool? obscurePassword,
     String? usernameError,
     String? passwordError,
+    String? environmentError,
+    bool clearEnvironmentError = false,
     String? selectedEnvKey,
     String? envKeyword,
     bool? isEnvLoading,
@@ -51,6 +55,9 @@ class LoginState extends Equatable {
       obscurePassword: obscurePassword ?? this.obscurePassword,
       usernameError: usernameError, // Allow null to clear error
       passwordError: passwordError, // Allow null to clear error
+      environmentError: clearEnvironmentError
+          ? null
+          : environmentError ?? this.environmentError,
       selectedEnvKey: selectedEnvKey ?? this.selectedEnvKey,
       envKeyword: envKeyword ?? this.envKeyword,
       isEnvLoading: isEnvLoading ?? this.isEnvLoading,
@@ -59,16 +66,17 @@ class LoginState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        errorMessage,
-        username,
-        password,
-        rememberMe,
-        obscurePassword,
-        usernameError,
-        passwordError,
-        selectedEnvKey,
-        envKeyword,
-        isEnvLoading,
-      ];
+    status,
+    errorMessage,
+    username,
+    password,
+    rememberMe,
+    obscurePassword,
+    usernameError,
+    passwordError,
+    environmentError,
+    selectedEnvKey,
+    envKeyword,
+    isEnvLoading,
+  ];
 }

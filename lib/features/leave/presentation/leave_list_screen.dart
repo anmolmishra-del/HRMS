@@ -36,6 +36,8 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
     return BlocListener<LeaveCubit, LeaveState>(
       listenWhen: (previous, current) => previous.status != current.status || previous.errorMessage != current.errorMessage || previous.successMessage != current.successMessage,
       listener: (context, state) {
+          if (!(ModalRoute.of(context)?.isCurrent ?? false)) return;
+
         if (state.status == LeaveStatus.submitted && state.successMessage != null) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(state.successMessage!), backgroundColor: Colors.green),
