@@ -1,18 +1,28 @@
 import 'package:flutter/material.dart';
 
+/// Displays a responsive weekly attendance summary card.
 class WeekSummaryCard extends StatelessWidget {
-  const WeekSummaryCard({super.key});
+  final int presentDays;
+  final int absentDays;
+  final int leaveDays;
+
+  const WeekSummaryCard({
+    super.key,
+    this.presentDays = 0,
+    this.absentDays = 0,
+    this.leaveDays = 0,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Theme.of(context).shadowColor.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 5),
           ),
@@ -21,17 +31,21 @@ class WeekSummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
+          Text(
             'This Week',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface,
+            ),
           ),
           const SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _summaryTile(label: 'Present', value: '5 Days'),
-              _summaryTile(label: 'Absent', value: '0 Day'),
-              _summaryTile(label: 'Leave', value: '0'),
+              _summaryTile(context, label: 'Present', value: '$presentDays Days'),
+              _summaryTile(context, label: 'Absent', value: '$absentDays Day${absentDays == 1 ? '' : 's'}'),
+              _summaryTile(context, label: 'Leave', value: '$leaveDays'),
             ],
           ),
         ],
@@ -39,18 +53,24 @@ class WeekSummaryCard extends StatelessWidget {
     );
   }
 
-  /// 🔹 Internal tile widget (merged)
-  Widget _summaryTile({required String label, required String value}) {
+  Widget _summaryTile(BuildContext context, {required String label, required String value}) {
     return Column(
       children: [
         Text(
           value,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Theme.of(context).colorScheme.onSurface,
+          ),
         ),
         const SizedBox(height: 4),
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Colors.black54),
+          style: TextStyle(
+            fontSize: 12,
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6),
+          ),
         ),
       ],
     );

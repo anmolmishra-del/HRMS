@@ -1,6 +1,8 @@
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_app/core/utils/shared_pref.dart';
+import 'package:flutter_app/features/attendance/models/shift_models.dart';
+import 'package:flutter_app/network/odoo_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter_app/features/leave/cubit/leave_cubit.dart';
@@ -9,6 +11,7 @@ import 'package:flutter_app/features/leave/models/leave_type_model.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
 import 'package:flutter_app/l10n/app_localizations.dart';
 import 'package:flutter_app/core/utils/responsive_util.dart';
+import 'package:odoo_rpc/odoo_rpc.dart';
 
 class ApplyLeaveScreen extends StatefulWidget {
   const ApplyLeaveScreen({super.key});
@@ -26,6 +29,94 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
   DateTime _endDate = DateTime.now();
   bool _isHalfDay = false;
   String _halfDayPeriod = 'am'; // 'am' or 'pm'
+
+  // Work schedule & holidays for shift-aware leave duration
+  ShiftCalendar? _shiftCalendar;
+  String? _shiftDisplayName;
+  Set<String> _holidayDates = {};
+  bool _loadingSchedule = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadWorkSchedule();
+  }
+
+  Future<void> _loadWorkSchedule() async {
+    try {
+      final prefs = SharedPref();
+      final sobj = await prefs.getObject('session');
+      final baseUrl = await prefs.getString('baseUrl');
+      final employeeData = await prefs.getObject('employee_data');
+      if (sobj == null || baseUrl == null || employeeData == null) {
+        if (mounted) setState(() => _loadingSchedule = false);
+        return;
+      }
+
+      final empId = employeeData['id'] is int
+          ? employeeData['id'] as int
+          : int.tryParse(employeeData['id'].toString()) ?? 0;
+
+      final odoo = OdooService(baseUrl, session: OdooSession.fromJson(sobj));
+      try {
+        final rawShift = await odoo.fetchEmployeeShiftRaw(empId);
+        ShiftCalendar? cal;
+        if (rawShift['calendar_detail'] is Map<String, dynamic>) {
+          final calMap = rawShift['calendar_detail'] as Map<String, dynamic>;
+          final lines = (calMap['attendance_lines'] as List? ?? [])
+              .whereType<Map>()
+              .map((l) => ShiftAttendanceLine.fromJson(Map<String, dynamic>.from(l)))
+              .toList();
+          cal = ShiftCalendar.fromJson(calMap, lines: lines);
+        }
+
+        final holidays = await odoo.fetchHolidays(calendarId: cal?.id);
+        final holidaySet = <String>{};
+        for (final h in holidays) {
+          final df = h['date_from']?.toString();
+          if (df != null && df.length >= 10) {
+            holidaySet.add(df.substring(0, 10));
+          }
+        }
+
+        if (mounted) {
+          setState(() {
+            _shiftCalendar = cal;
+            _shiftDisplayName = (rawShift['profile_shift_display'] != null &&
+                    rawShift['profile_shift_display'] != false)
+                ? rawShift['profile_shift_display'].toString()
+                : cal?.name;
+            _holidayDates = holidaySet;
+            _loadingSchedule = false;
+          });
+        }
+      } finally {
+        odoo.close();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingSchedule = false);
+    }
+  }
+
+  /// Calculates working days between _startDate and _endDate based on assigned shift.
+  double _computeScheduleAwareDays() {
+    if (_isHalfDay) return 0.5;
+    if (_endDate.isBefore(_startDate)) return 0.0;
+    if (_shiftCalendar == null) {
+      return _endDate.difference(_startDate).inDays.toDouble() + 1;
+    }
+    int workingDays = 0;
+    DateTime cursor = DateTime(_startDate.year, _startDate.month, _startDate.day);
+    final end = DateTime(_endDate.year, _endDate.month, _endDate.day);
+    while (!cursor.isAfter(end)) {
+      final dateKey = DateFormat('yyyy-MM-dd').format(cursor);
+      if (_shiftCalendar!.isWorkingDay(cursor) && !_holidayDates.contains(dateKey)) {
+        workingDays++;
+      }
+      cursor = cursor.add(const Duration(days: 1));
+    }
+    return workingDays.toDouble();
+  }
   
   @override
   void dispose() {
@@ -35,7 +126,7 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
 
   void _submit(BuildContext context, AppLocalizations l10n) async {
     if (_formKey.currentState!.validate() && _selectedType != null) {
-      // 1. Calculate requested duration
+      // 1. Calculate requested duration based on assigned work schedule
       double requestedDays = 0;
       if (_isHalfDay) {
         requestedDays = 0.5;
@@ -46,8 +137,10 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           );
           return;
         }
-        // Difference in days inclusive
-        requestedDays = _endDate.difference(_startDate).inDays.toDouble() + 1;
+        requestedDays = _computeScheduleAwareDays();
+        if (requestedDays <= 0) {
+          requestedDays = _endDate.difference(_startDate).inDays.toDouble() + 1;
+        }
       }
 
       // 2. Check against balance
@@ -85,13 +178,14 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           .replaceAll('T', ' ')
           .substring(0, 19);
 
-      final data = {
+      final data = <String, dynamic>{
         'holiday_status_id': _selectedType!.id,
         'employee_id': employeeData['id'],
         'request_date_from': startStr,
         'request_date_to': endStr,
-        'date_from': dateFromUtc,
-        'date_to': dateToUtc,
+        // Let Odoo's _compute_date_from_to compute exact half-day shift timestamps
+        if (!_isHalfDay) 'date_from': dateFromUtc,
+        if (!_isHalfDay) 'date_to': dateToUtc,
         'name': _descriptionController.text.trim().isEmpty ? 'Leave Request' : _descriptionController.text.trim(),
         'request_unit_half': _isHalfDay,
         'request_date_from_period': _isHalfDay ? _halfDayPeriod : false,
@@ -141,20 +235,25 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         ),
         body: BlocBuilder<LeaveCubit, LeaveState>(
           builder: (context, state) {
-            return Form(
-              key: _formKey,
-              child: ResponsiveUtil.buildConstrained(
-                context,
-                SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
+            return SafeArea(
+              top: false,
+              child: Form(
+                key: _formKey,
+                child: ResponsiveUtil.buildConstrained(
+                  context,
+                  SingleChildScrollView(
+                    padding: EdgeInsets.all(ResponsiveUtil.horizontalPadding(context)),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildSectionHeader(l10n.leave_type, Icons.category_outlined),
                       const SizedBox(height: 12),
                       _buildLeaveTypeSelector(state, l10n),
-                      
-                      const SizedBox(height: 32),
+
+                      const SizedBox(height: 20),
+                      _buildWorkScheduleBanner(),
+
+                      const SizedBox(height: 24),
                       _buildSectionHeader(l10n.date_duration, Icons.calendar_month_outlined),
                       const SizedBox(height: 12),
                       _buildDatePickerSection(l10n),
@@ -169,13 +268,71 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                       
                       const SizedBox(height: 48),
                       _buildSubmitButton(context, state, l10n),
+                      const SizedBox(height: 16),
                     ],
                   ),
                 ),
               ),
+            ),
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildWorkScheduleBanner() {
+    if (_loadingSchedule) {
+      return const LinearProgressIndicator(minHeight: 2);
+    }
+    final shiftName = _shiftDisplayName ?? 'Standard Work Schedule';
+    final shiftHours = _shiftCalendar != null
+        ? _shiftCalendar!.getShiftWindowForWeekday(_startDate.weekday)
+        : 'Default Shift Hours';
+    final computedDays = _computeScheduleAwareDays();
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.indigo.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.indigo.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: AppColors.indigo.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.schedule_rounded, color: AppColors.indigo, size: 20),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Work Schedule: $shiftName',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Theme.of(context).colorScheme.onSurface,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  '$shiftHours • Est. ${computedDays.toStringAsFixed(computedDays == computedDays.roundToDouble() ? 0 : 1)} working day(s)',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -344,12 +501,26 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         ),
         if (_isHalfDay) ...[
           const SizedBox(height: 16),
-          Row(
-            children: [
-              _buildChoiceChip(l10n.morning_am, _halfDayPeriod == 'am', () => setState(() => _halfDayPeriod = 'am')),
-              const SizedBox(width: 12),
-              _buildChoiceChip(l10n.afternoon_pm, _halfDayPeriod == 'pm', () => setState(() => _halfDayPeriod = 'pm')),
-            ],
+          Builder(
+            builder: (context) {
+              final slots = _shiftCalendar?.getHalfDaySlots(_startDate) ??
+                  {'am': 'First Half', 'pm': 'Second Half'};
+              return Row(
+                children: [
+                  _buildChoiceChip(
+                    '${l10n.morning_am}\n${slots['am']}',
+                    _halfDayPeriod == 'am',
+                    () => setState(() => _halfDayPeriod = 'am'),
+                  ),
+                  const SizedBox(width: 12),
+                  _buildChoiceChip(
+                    '${l10n.afternoon_pm}\n${slots['pm']}',
+                    _halfDayPeriod == 'pm',
+                    () => setState(() => _halfDayPeriod = 'pm'),
+                  ),
+                ],
+              );
+            },
           ),
         ],
       ],
@@ -368,8 +539,14 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: isSelected ? AppColors.brightBlue : Colors.grey.shade200),
           ),
-          child: Text(label, 
-            style: TextStyle(color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontWeight: FontWeight.bold, fontSize: 13)
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: isSelected ? Colors.white : Theme.of(context).colorScheme.onSurface.withOpacity(0.75),
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
           ),
         ),
       ),

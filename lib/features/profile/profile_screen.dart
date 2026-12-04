@@ -62,49 +62,38 @@ class ProfileScreen extends StatelessWidget {
           return ResponsiveUtil.buildConstrained(
             context,
             maxWidth: 800,
-            Stack(
-              children: [
-                // 🎨 Gradient Header Background
-                Container(
-                  height: 240,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [AppColors.indigo, AppColors.brightBlue],
-                    ),
-                  ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: -40,
-                        right: -40,
-                        child: CircleAvatar(
-                          radius: 80,
-                          backgroundColor: Colors.white.withOpacity(0.05),
+            SafeArea(
+              top: false,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    // 🎨 Gradient Header (scrolls naturally with page)
+                    Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.fromLTRB(
+                        24,
+                        MediaQuery.of(context).padding.top + 20,
+                        24,
+                        48,
+                      ),
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Color(0xFF1E1B4B),
+                            AppColors.indigo,
+                            AppColors.brightBlue,
+                          ],
+                        ),
+                        borderRadius: BorderRadius.only(
+                          bottomLeft: Radius.circular(32),
+                          bottomRight: Radius.circular(32),
                         ),
                       ),
-                      Positioned(
-                        bottom: 40,
-                        left: -20,
-                        child: CircleAvatar(
-                          radius: 60,
-                          backgroundColor: Colors.white.withOpacity(0.03),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                // 🚀 Scrollable Content
-                SafeArea(
-                  child: SingleChildScrollView(
-                    physics: const BouncingScrollPhysics(),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 20),
-                        GestureDetector(
-                          onTap: () {
+                      child: GestureDetector(
+                        onTap: () {
                             final picData = employee.image1920;
                             if (picData != null && picData.length > 50) {
                               try {
@@ -170,81 +159,79 @@ class ProfileScreen extends StatelessWidget {
                             }
                           },
                           behavior: HitTestBehavior.opaque,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 24.0,
-                            ),
-                            child: Row(
-                              children: [
-                                Container(
-                                  padding: const EdgeInsets.all(4),
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: Colors.white.withOpacity(0.2),
-                                  ),
-                                  child: _buildAvatar(
-                                    context,
-                                    employee.image1920,
-                                    radius: 45,
-                                  ),
+                          child: Row(
+                            children: [
+                              Container(
+                                padding: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: Colors.white.withValues(alpha: 0.2),
                                 ),
-                                const SizedBox(width: 20),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
+                                child: _buildAvatar(
+                                  context,
+                                  employee.image1920,
+                                  radius: 45,
+                                ),
+                              ),
+                              const SizedBox(width: 20),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      cleanValue(
+                                        employee.name,
+                                        defaultVal: "User",
+                                      ),
+                                      style: const TextStyle(
+                                        color: Colors.white,
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 0.5,
+                                      ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 10,
+                                        vertical: 4,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.15),
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      child: Text(
                                         cleanValue(
-                                          employee.name,
-                                          defaultVal: "User",
+                                          employee.jobTitle,
+                                          defaultVal: "Employee",
                                         ),
                                         style: const TextStyle(
                                           color: Colors.white,
-                                          fontSize: 24,
-                                          fontWeight: FontWeight.bold,
-                                          letterSpacing: 0.5,
-                                        ),
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 10,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withOpacity(0.15),
-                                          borderRadius: BorderRadius.circular(
-                                            20,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          cleanValue(
-                                            employee.jobTitle,
-                                            defaultVal: "Employee",
-                                          ),
-                                          style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w500,
-                                          ),
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500,
                                         ),
                                       ),
-                                    ],
-                                  ),
+                                    ),
+                                  ],
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
+                      ),
 
-                        const SizedBox(height: 30),
-
-                        // ---------- MAIN CONTENT CARDS ----------
-                        Container(
-                          padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
-                          child: Column(
+                    // ---------- MAIN CONTENT CARDS (overlaps curved header cleanly) ----------
+                    Transform.translate(
+                      offset: const Offset(0, -24),
+                      child: Container(
+                        padding: EdgeInsets.fromLTRB(
+                          ResponsiveUtil.horizontalPadding(context),
+                          0,
+                          ResponsiveUtil.horizontalPadding(context),
+                          12,
+                        ),
+                        child: Column(
                             children: [
                               // ---------- USER INFO CARD ----------
                               _ProfileCard(
@@ -270,75 +257,91 @@ class ProfileScreen extends StatelessWidget {
                                             )[0]
                                           : 'N/A',
                                     ),
+                                    if (employee.profileShiftDisplay != null ||
+                                        employee.profileShiftHours != null ||
+                                        employee.resourceCalendarId != null)
+                                      _InfoLine(
+                                        icon: Icons.schedule_rounded,
+                                        label: 'Shift Timing',
+                                        value: employee.profileShiftHours ??
+                                            employee.profileShiftDisplay ??
+                                            employee.resourceCalendarId?.name ??
+                                            'Standard Shift',
+                                      ),
                                   ],
                                 ),
                               ),
 
                               const SizedBox(height: 16),
 
-                              // ---------- MANAGER & COACH ----------
+                              // ---------- MANAGER & COACH (NO TRUNCATION) ----------
                               if (employee.parentId != null ||
                                   employee.coachId != null)
-                                Row(
-                                  children: [
-                                    if (employee.parentId != null)
-                                      Expanded(
-                                        child: _ProfileCard(
-                                          title: l10n.manager,
-                                          child: Row(
-                                            children: [
-                                              _buildAvatar(
-                                                context,
-                                                null,
-                                                radius: 16,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Text(
-                                                  employee.parentId!.name,
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      if (employee.parentId != null)
+                                        Expanded(
+                                          child: _ProfileCard(
+                                            title: l10n.manager,
+                                            child: Row(
+                                              children: [
+                                                _buildAvatar(
+                                                  context,
+                                                  null,
+                                                  radius: 14,
                                                 ),
-                                              ),
-                                            ],
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                                                    employee.parentId!.name,
+                                                    maxLines: 2,
+                                                    softWrap: true,
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.bold,
+                                                      height: 1.25,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                    if (employee.parentId != null &&
-                                        employee.coachId != null)
-                                      const SizedBox(width: 12),
-                                    if (employee.coachId != null)
-                                      Expanded(
-                                        child: _ProfileCard(
-                                          title: l10n.coach,
-                                          child: Row(
-                                            children: [
-                                              _buildAvatar(
-                                                context,
-                                                null,
-                                                radius: 16,
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: Text(
-                                                  employee.coachId!.name,
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.bold,
-                                                  ),
-                                                  overflow:
-                                                      TextOverflow.ellipsis,
+                                      if (employee.parentId != null &&
+                                          employee.coachId != null)
+                                        const SizedBox(width: 12),
+                                      if (employee.coachId != null)
+                                        Expanded(
+                                          child: _ProfileCard(
+                                            title: l10n.coach,
+                                            child: Row(
+                                              children: [
+                                                _buildAvatar(
+                                                  context,
+                                                  null,
+                                                  radius: 14,
                                                 ),
-                                              ),
-                                            ],
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                                                    employee.coachId!.name,
+                                                    maxLines: 2,
+                                                    softWrap: true,
+                                                    style: const TextStyle(
+                                                      fontSize: 12,
+                                                      fontWeight: FontWeight.bold,
+                                                      height: 1.25,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
                                           ),
                                         ),
-                                      ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
 
                               const SizedBox(height: 16),
@@ -789,11 +792,10 @@ class ProfileScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
+                      ),
+                  ],
                 ),
-              ],
+              ),
             ),
           );
         },

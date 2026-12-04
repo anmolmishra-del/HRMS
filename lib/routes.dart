@@ -17,6 +17,8 @@ import 'package:flutter_app/features/profile/pages/training_learning.dart';
 import 'package:flutter_app/features/screens/ai_chat_bot_page.dart';
 import 'package:flutter_app/features/document/presentation/doc_box_page.dart';
 import 'package:flutter_app/features/attendance/presentation/attendance_report.dart';
+import 'package:flutter_app/features/attendance/presentation/attendance_requests_page.dart';
+import 'package:flutter_app/features/attendance/presentation/overtime_onduty_page.dart';
 import 'package:flutter_app/features/leave/presentation/leave_list_screen.dart';
 import 'package:flutter_app/features/leave/presentation/apply_leave_screen.dart';
 import 'package:flutter_app/features/maintenance/presentation/assigned_assets_page.dart';
@@ -40,6 +42,8 @@ class Routes {
   static String leave = '/leave';
   static String myPay = '/myPay';
   static String inOutReport = '/inout-report';
+  static String attendanceRequests = '/attendance-requests';
+  static String overtimeOnDuty = '/overtime-onduty';
   static String docbox = '/docbox';
  
   static String aichatbot = '/aichatbot';
@@ -73,6 +77,8 @@ class Routes {
      
       myPay: (c) => PayrollScreen(),
       inOutReport: (c) => InOutReportPage(),
+      attendanceRequests: (c) => const AttendanceRequestsPage(),
+      overtimeOnDuty: (c) => const OvertimeOnDutyPage(),
       docbox: (c) => DocBoxPage(),
       aichatbot: (c) => AiChatBotPage(),
       jobdetails: (c) => JobDetailsPage(),
@@ -87,9 +93,9 @@ class Routes {
       Routes.assignedAssets: (context) => const AssignedAssetsPage(),
       Routes.notifications: (context) => const NotificationPage(),
       newEquipment: (c) => const NewEquipmentPage(),
-      events: (c) => const EventsListPage(),
-      eventDetails: (c) => EventDetailsPage(event: ModalRoute.of(c)!.settings.arguments as EventModel),
-      projects: (c) => const ProjectsPage(),
+      // events: (c) => const EventsListPage(),
+      // eventDetails: (c) => EventDetailsPage(event: ModalRoute.of(c)!.settings.arguments as EventModel),
+      // projects: (c) => const ProjectsPage(),
       itDeclarations: (c) => const ItDeclarationPage(),
       taxComparison: (c) => const TaxRegimeComparisonPage(),
     };

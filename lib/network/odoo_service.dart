@@ -249,6 +249,11 @@ class OdooService {
           'worked_hours',
           'overtime_hours',
           'validated_overtime_hours',
+          'overtime_status',
+          'expected_hours',
+          'resource_calendar_id',
+          'in_mode',
+          'out_mode',
           'in_latitude',
           'in_longitude',
           'out_latitude',
@@ -327,6 +332,8 @@ class OdooService {
           'request_unit_hours',
           'request_hour_from',
           'request_hour_to',
+          'working_schedule_name',
+          'half_day_time_display',
           'state',
         ],
         'order': 'request_date_from desc',
@@ -1203,5 +1210,614 @@ class OdooService {
       'check_access_rights',
       ['read'],
     );
+  }
+
+  // ===========================================================================
+  // SHIFT TIMING & ROSTER RPCs
+  // ===========================================================================
+
+  /// Fetches shift fields for an employee plus their assigned `resource.calendar`
+  /// and `resource.calendar.attendance` lines.
+  Future<Map<String, dynamic>> fetchEmployeeShiftRaw(int employeeId) async {
+    final empRes = await executeModelMethod(
+      'hr.employee',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': [['id', '=', employeeId]],
+        'fields': [
+          'id',
+          'resource_calendar_id',
+          'available_resource_calendar_ids',
+          'attendance_mode',
+          'work_mode',
+          'profile_shift_timing',
+          'profile_shift_display',
+          'profile_shift_hours',
+        ],
+        'limit': 1,
+      },
+      silent: true,
+    );
+
+    if (empRes is! List || empRes.isEmpty) {
+      return {};
+    }
+
+    final empMap = Map<String, dynamic>.from(empRes.first as Map);
+    final calVal = empMap['resource_calendar_id'];
+    int? calendarId;
+    if (calVal is List && calVal.isNotEmpty && calVal.first is int) {
+      calendarId = calVal.first as int;
+    }
+
+    if (calendarId != null && calendarId > 0) {
+      final calendars = await fetchShiftCalendars(ids: [calendarId]);
+      if (calendars.isNotEmpty) {
+        empMap['calendar_detail'] = calendars.first;
+      }
+    }
+    return empMap;
+  }
+
+  /// Fetches `resource.calendar` records along with their `resource.calendar.attendance` lines.
+  Future<List<Map<String, dynamic>>> fetchShiftCalendars({List<int>? ids}) async {
+    final List<dynamic> domain = [['active', '=', true]];
+    if (ids != null && ids.isNotEmpty) {
+      domain.add(['id', 'in', ids]);
+    }
+    final calRes = await executeModelMethod(
+      'resource.calendar',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': domain,
+        'fields': [
+          'id',
+          'name',
+          'shift_start_time',
+          'shift_end_time',
+          'break_hours',
+          'hours_per_day',
+          'late_login_grace_period',
+          'early_logout_grace_period',
+          'minimum_overtime_hours',
+          'flexible_hours',
+          'tz',
+        ],
+      },
+      silent: true,
+    );
+
+    if (calRes is! List || calRes.isEmpty) return [];
+
+    final List<int> calIds = calRes
+        .map((c) => c['id'])
+        .whereType<int>()
+        .toList();
+
+    final linesRes = await executeModelMethod(
+      'resource.calendar.attendance',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': [
+          ['calendar_id', 'in', calIds],
+          ['display_type', '=', false],
+        ],
+        'fields': [
+          'id',
+          'name',
+          'dayofweek',
+          'hour_from',
+          'hour_to',
+          'day_period',
+          'work_mode',
+          'week_type',
+          'calendar_id',
+        ],
+        'order': 'dayofweek asc, hour_from asc',
+      },
+      silent: true,
+    );
+
+    final Map<int, List<dynamic>> linesByCal = {};
+    if (linesRes is List) {
+      for (final line in linesRes) {
+        final cal = line['calendar_id'];
+        if (cal is List && cal.isNotEmpty && cal.first is int) {
+          linesByCal.putIfAbsent(cal.first as int, () => []).add(line);
+        }
+      }
+    }
+
+    return calRes.map((c) {
+      final map = Map<String, dynamic>.from(c as Map);
+      map['attendance_lines'] = linesByCal[map['id']] ?? [];
+      return map;
+    }).toList();
+  }
+
+  /// Updates an employee's assigned shift (`resource_calendar_id`).
+  Future<bool> updateEmployeeShift(int employeeId, int calendarId) async {
+    final res = await executeModelMethod(
+      'hr.employee',
+      'write',
+      [
+        [employeeId],
+        {'resource_calendar_id': calendarId},
+      ],
+    );
+    return res == true;
+  }
+
+  // ===========================================================================
+  // ATTENDANCE ANALYTICS CALENDAR (attendance.grace.analytics)
+  // ===========================================================================
+
+  /// Fetches daily analytics records from `attendance.grace.analytics` for calendar views.
+  Future<List<Map<String, dynamic>>> fetchAttendanceAnalytics({
+    required int employeeId,
+    required DateTime fromDate,
+    required DateTime toDate,
+  }) async {
+    final fromStr =
+        '${fromDate.year}-${fromDate.month.toString().padLeft(2, '0')}-${fromDate.day.toString().padLeft(2, '0')}';
+    final toStr =
+        '${toDate.year}-${toDate.month.toString().padLeft(2, '0')}-${toDate.day.toString().padLeft(2, '0')}';
+
+    final response = await executeModelMethod(
+      'attendance.grace.analytics',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': [
+          ['employee_id', '=', employeeId],
+          ['date', '>=', fromStr],
+          ['date', '<=', toStr],
+        ],
+        'fields': [
+          'employee_id',
+          'department_id',
+          'date',
+          'min_check_in',
+          'max_check_out',
+          'worked_hours',
+          'out_time',
+          'expected_check_in',
+          'expected_check_out',
+          'late_minutes',
+          'early_out_minutes',
+          'is_late',
+          'is_early_out',
+          'late_time',
+          'early_out_time',
+          'is_holiday',
+          'holiday_name',
+          'is_week_off',
+          'status',
+          'late_request_id',
+          'late_approved',
+          'hours_per_day',
+          'allowed_ot_limit',
+          'ot_eligible',
+          'overtime_hours',
+          'shift_id',
+          'shift_name',
+          'work_mode',
+          'is_half_day_leave',
+          'can_request_late',
+          'can_request_ot',
+          'applicable_late_grace_period',
+          'applicable_early_logout_grace_period',
+          'applicable_minimum_ot_hours',
+        ],
+        'order': 'date desc',
+      },
+      silent: true,
+    );
+
+    if (response is List) {
+      return response.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    }
+    return [];
+  }
+
+  // ===========================================================================
+  // GRACE REQUESTS (attendance.grace.late.request)
+  // ===========================================================================
+
+  Future<List<Map<String, dynamic>>> fetchGraceRequests({
+    int? employeeId,
+    bool teamApprovals = false,
+  }) async {
+    final List<dynamic> domain = [];
+    if (teamApprovals) {
+      domain.add(['state', '=', 'submitted']);
+      if (employeeId != null) {
+        domain.add(['employee_id', '!=', employeeId]);
+      }
+    } else if (employeeId != null) {
+      domain.add(['employee_id', '=', employeeId]);
+    }
+
+    final response = await executeModelMethod(
+      'attendance.grace.late.request',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': domain,
+        'fields': [
+          'id',
+          'request_type',
+          'employee_id',
+          'department_id',
+          'manager_id',
+          'attendance_date',
+          'check_in',
+          'check_out',
+          'worked_hours',
+          'expected_check_in_display',
+          'expected_check_out_display',
+          'request_minutes',
+          'applicable_grace_period',
+          'reason',
+          'manager_comment',
+          'responsible_approver_id',
+          'rejection_reason',
+          'status_message',
+          'state',
+        ],
+        'order': 'attendance_date desc, id desc',
+      },
+      silent: true,
+    );
+
+    if (response is List) {
+      return response.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    }
+    return [];
+  }
+
+  /// Creates and submits a Grace Request (`attendance.grace.late.request`).
+  Future<int> createAndSubmitGraceRequest({
+    required int employeeId,
+    required String requestType, // 'late_checkin' or 'early_checkout'
+    required String attendanceDate, // yyyy-MM-dd
+    required String reason,
+  }) async {
+    final id = await executeModelMethod(
+      'attendance.grace.late.request',
+      'create',
+      [
+        {
+          'employee_id': employeeId,
+          'request_type': requestType,
+          'attendance_date': attendanceDate,
+          'reason': reason,
+        }
+      ],
+    );
+    if (id is int && id > 0) {
+      await executeModelMethod(
+        'attendance.grace.late.request',
+        'action_submit',
+        [[id]],
+      );
+      return id;
+    }
+    throw Exception('Failed to create grace request');
+  }
+
+  // ===========================================================================
+  // ATTENDANCE REGULARISATION (attendance.grace.request)
+  // ===========================================================================
+
+  Future<List<Map<String, dynamic>>> fetchRegularisationRequests({
+    int? employeeId,
+    bool teamApprovals = false,
+  }) async {
+    final List<dynamic> domain = [];
+    if (teamApprovals) {
+      domain.add(['state', '=', 'submitted']);
+      if (employeeId != null) {
+        domain.add(['employee_id', '!=', employeeId]);
+      }
+    } else if (employeeId != null) {
+      domain.add(['employee_id', '=', employeeId]);
+    }
+
+    final response = await executeModelMethod(
+      'attendance.grace.request',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': domain,
+        'fields': [
+          'id',
+          'employee_id',
+          'department_id',
+          'manager_id',
+          'attendance_date',
+          'check_in',
+          'check_out',
+          'is_half_day',
+          'half_day_period',
+          'reason',
+          'rejection_reason',
+          'shift_id',
+          'shift_source',
+          'state',
+          'responsible_approver_id',
+          'attendance_id',
+          'is_approver',
+        ],
+        'order': 'attendance_date desc, id desc',
+      },
+      silent: true,
+    );
+
+    if (response is List) {
+      return response.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    }
+    return [];
+  }
+
+  /// Creates and submits an Attendance Regularisation Request (`attendance.grace.request`).
+  Future<int> createAndSubmitRegularisation({
+    required int employeeId,
+    required String attendanceDate, // yyyy-MM-dd
+    required String checkInUtc,
+    required String checkOutUtc,
+    required String reason,
+    bool isHalfDay = false,
+    String? halfDayPeriod, // 'first_half' or 'second_half'
+  }) async {
+    final payload = <String, dynamic>{
+      'employee_id': employeeId,
+      'attendance_date': attendanceDate,
+      'check_in': checkInUtc,
+      'check_out': checkOutUtc,
+      'is_half_day': isHalfDay,
+      'reason': reason,
+    };
+    if (isHalfDay && halfDayPeriod != null) {
+      payload['half_day_period'] = halfDayPeriod;
+    }
+
+    final id = await executeModelMethod(
+      'attendance.grace.request',
+      'create',
+      [payload],
+    );
+    if (id is int && id > 0) {
+      await executeModelMethod(
+        'attendance.grace.request',
+        'action_submit',
+        [[id]],
+      );
+      return id;
+    }
+    throw Exception('Failed to create regularisation request');
+  }
+
+  // ===========================================================================
+  // OVERTIME REQUESTS (attendance.grace.overtime.request)
+  // ===========================================================================
+
+  Future<List<Map<String, dynamic>>> fetchOvertimeRequests({
+    int? employeeId,
+    bool teamApprovals = false,
+  }) async {
+    final List<dynamic> domain = [];
+    if (teamApprovals) {
+      domain.add(['state', '=', 'submitted']);
+      if (employeeId != null) {
+        domain.add(['employee_id', '!=', employeeId]);
+      }
+    } else if (employeeId != null) {
+      domain.add(['employee_id', '=', employeeId]);
+    }
+
+    final response = await executeModelMethod(
+      'attendance.grace.overtime.request',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': domain,
+        'fields': [
+          'id',
+          'employee_id',
+          'department_id',
+          'manager_id',
+          'attendance_date',
+          'check_in',
+          'check_out',
+          'worked_hours',
+          'hours_per_day',
+          'allowed_ot_limit',
+          'applicable_minimum_ot_hours',
+          'overtime_hours',
+          'reason',
+          'responsible_approver_id',
+          'rejection_reason',
+          'state',
+          'is_approver',
+        ],
+        'order': 'attendance_date desc, id desc',
+      },
+      silent: true,
+    );
+
+    if (response is List) {
+      return response.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    }
+    return [];
+  }
+
+  /// Creates and submits an Overtime Request (`attendance.grace.overtime.request`).
+  Future<int> createAndSubmitOvertimeRequest({
+    required int employeeId,
+    required String attendanceDate,
+    required String reason,
+    double? overtimeHours,
+  }) async {
+    final payload = <String, dynamic>{
+      'employee_id': employeeId,
+      'attendance_date': attendanceDate,
+      'reason': reason,
+    };
+    if (overtimeHours != null) {
+      payload['overtime_hours'] = overtimeHours;
+    }
+    final id = await executeModelMethod(
+      'attendance.grace.overtime.request',
+      'create',
+      [payload],
+    );
+    if (id is int && id > 0) {
+      await executeModelMethod(
+        'attendance.grace.overtime.request',
+        'action_submit',
+        [[id]],
+      );
+      return id;
+    }
+    throw Exception('Failed to create overtime request');
+  }
+
+  // ===========================================================================
+  // ON-DUTY REQUESTS (on.duty.form)
+  // ===========================================================================
+
+  Future<List<Map<String, dynamic>>> fetchOnDutyRequests({
+    int? employeeId,
+    bool teamApprovals = false,
+  }) async {
+    final List<dynamic> domain = [];
+    if (teamApprovals) {
+      domain.add(['state', '=', 'submitted']);
+      if (employeeId != null) {
+        domain.add(['employee_id', '!=', employeeId]);
+      }
+    } else if (employeeId != null) {
+      domain.add(['employee_id', '=', employeeId]);
+    }
+
+    final response = await executeModelMethod(
+      'on.duty.form',
+      'search_read',
+      [],
+      kwargs: {
+        'domain': domain,
+        'fields': [
+          'id',
+          'unique_id',
+          'employee_id',
+          'department_id',
+          'start_date',
+          'end_date',
+          'reason',
+          'rejection_reason',
+          'state',
+        ],
+        'order': 'start_date desc, id desc',
+      },
+      silent: true,
+    );
+
+    if (response is List) {
+      return response.map((e) => Map<String, dynamic>.from(e as Map)).toList();
+    }
+    return [];
+  }
+
+  /// Creates and submits an On-Duty Request (`on.duty.form`).
+  Future<int> createAndSubmitOnDuty({
+    required int employeeId,
+    required String startDateUtc,
+    required String endDateUtc,
+    required String reason,
+  }) async {
+    final id = await executeModelMethod(
+      'on.duty.form',
+      'create',
+      [
+        {
+          'employee_id': employeeId,
+          'start_date': startDateUtc,
+          'end_date': endDateUtc,
+          'reason': reason,
+        }
+      ],
+    );
+    if (id is int && id > 0) {
+      await executeModelMethod(
+        'on.duty.form',
+        'action_submit',
+        [[id]],
+      );
+      return id;
+    }
+    throw Exception('Failed to create On-Duty request');
+  }
+
+  // ===========================================================================
+  // SHARED APPROVAL & REJECTION WIZARD (attendance.grace.rejection.wizard)
+  // ===========================================================================
+
+  /// Approves a request on `attendance.grace.late.request`,
+  /// `attendance.grace.request`, `attendance.grace.overtime.request`, or `on.duty.form`.
+  Future<void> approveAttendanceSubRequest(String model, int requestId) async {
+    await executeModelMethod(model, 'action_approve', [[requestId]]);
+  }
+
+  /// Rejects a request via `attendance.grace.rejection.wizard`.
+  Future<void> rejectAttendanceSubRequest({
+    required String wizardField, // 'late_request_id', 'overtime_request_id', 'attendance_request_id', 'on_duty_request_id'
+    required int requestId,
+    required String rejectionReason,
+  }) async {
+    final wizardId = await executeModelMethod(
+      'attendance.grace.rejection.wizard',
+      'create',
+      [
+        {
+          wizardField: requestId,
+          'rejection_reason': rejectionReason,
+        }
+      ],
+    );
+    if (wizardId is int && wizardId > 0) {
+      await executeModelMethod(
+        'attendance.grace.rejection.wizard',
+        'action_confirm_rejection',
+        [[wizardId]],
+      );
+    } else {
+      throw Exception('Failed to open rejection wizard');
+    }
+  }
+
+  // ===========================================================================
+  // LEAVE DURATION HELPER
+  // ===========================================================================
+
+  /// Calls `hr.leave.calculate_leave_duration` on the backend.
+  Future<Map<String, dynamic>?> calculateLeaveDuration({
+    required String dateFrom,
+    required String dateTo,
+    required int employeeId,
+  }) async {
+    final res = await executeModelMethod(
+      'hr.leave',
+      'calculate_leave_duration',
+      [dateFrom, dateTo, employeeId],
+      silent: true,
+    );
+    if (res is Map) {
+      return Map<String, dynamic>.from(res);
+    }
+    return null;
   }
 }

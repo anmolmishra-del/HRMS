@@ -198,8 +198,13 @@ Future<void> applyLeave(Map<String, dynamic> data) async {
     );
 
     // ------------------------------------------------------------
-    // 4. Do NOT automatically call action_draft
+    // 4. Submit leave via custom action_draft (draft -> confirm)
     // ------------------------------------------------------------
+    try {
+      await odooService.executeLeaveAction(leaveId, 'action_draft');
+    } catch (submitErr) {
+      debugPrint('LeaveCubit: action_draft skipped/handled on server: $submitErr');
+    }
 
     if (!isClosed) {
       emit(state.copyWith(

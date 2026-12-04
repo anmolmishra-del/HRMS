@@ -58,44 +58,73 @@ class _PortalHeaderState extends State<PortalHeader> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
 
+    final isCompact = MediaQuery.of(context).size.width < 360;
+    final isShort = MediaQuery.of(context).size.height < 780;
+
     return Container(
       padding: EdgeInsets.fromLTRB(
-        20, 
-        MediaQuery.of(context).padding.top + (MediaQuery.of(context).size.height < 780 ? 8 : 16), 
-        20, 
-        MediaQuery.of(context).size.height < 780 ? 12 : 24
+        isCompact ? 14 : 20,
+        MediaQuery.of(context).padding.top + (isShort ? 8 : 14),
+        isCompact ? 14 : 20,
+        isShort ? 14 : 22,
       ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
+            Color(0xFF1E1B4B), // Deep Indigo
             AppColors.indigo,
             AppColors.brightBlue,
           ],
         ),
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(32),
-          bottomRight: Radius.circular(32),
+          bottomLeft: Radius.circular(30),
+          bottomRight: Radius.circular(30),
         ),
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x331E1B4B),
+            blurRadius: 20,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: Stack(
         clipBehavior: Clip.none,
         children: [
           Positioned(
-            top: -40,
-            right: -40,
-            child: CircleAvatar(
-              radius: 80,
-              backgroundColor: Colors.white.withOpacity(0.05),
+            top: -50,
+            right: -35,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    Colors.white.withValues(alpha: 0.14),
+                    Colors.white.withValues(alpha: 0.0),
+                  ],
+                ),
+              ),
             ),
           ),
           Positioned(
-            bottom: -20,
-            left: -20,
-            child: CircleAvatar(
-              radius: 60,
-              backgroundColor: Colors.white.withOpacity(0.03),
+            bottom: -30,
+            left: -30,
+            child: Container(
+              width: 110,
+              height: 110,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: RadialGradient(
+                  colors: [
+                    const Color(0xFF38BDF8).withValues(alpha: 0.16),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
             ),
           ),
           Column(

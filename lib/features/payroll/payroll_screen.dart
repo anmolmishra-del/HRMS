@@ -67,36 +67,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
             }
           }
         }
-
-        if (data == null) {
-          final contract = await api.fetchEmployeeContractDetails(employeeId);
-          if (contract != null) {
-            double wage = (contract['wage'] is num) ? (contract['wage'] as num).toDouble() : 0.0;
-            if (wage > 0) {
-              if ((wage - 24416.0).abs() <= 1.5) {
-                wage = 24416.0;
-              } else {
-                wage = wage.roundToDouble();
-              }
-              final basic = (wage * 0.40).floorToDouble();
-              final hra = (basic * 0.40).floorToDouble();
-              final conveyance = wage >= 20000 ? 2035.0 : (wage * 0.0833).floorToDouble();
-              final special = (wage - basic - hra - conveyance).clamp(0.0, wage).floorToDouble();
-              final pf = wage >= 15000 ? 1800.0 : (basic * 0.12).floorToDouble();
-              final pt = wage > 15000 ? 200.0 : 0.0;
-              data = {
-                'lines': [
-                  {'code': 'BASIC', 'name': 'Basic Salary', 'total': basic},
-                  {'code': 'HRA', 'name': 'House Rent Allowance', 'total': hra},
-                  {'code': 'CONVEYANCE', 'name': 'Conveyance Allowance', 'total': conveyance},
-                  {'code': 'SPECIAL', 'name': 'Special Allowance', 'total': special},
-                  {'code': 'PF', 'name': 'Provident fund - Employee', 'total': pf, 'appears_on_payslip': true},
-                  {'code': 'PT', 'name': 'Professional Tax', 'total': pt, 'appears_on_payslip': true},
-                ]
-              };
-            }
-          }
-        }
+        // Only show salary on the ATM card when an actual payslip exists in Odoo.
         if (mounted) {
           setState(() {
             _allPayslips = payslips;

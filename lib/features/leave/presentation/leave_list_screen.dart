@@ -60,10 +60,12 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
                 children: [
                   _buildHeader(context, l10n),
                   Expanded(
-                    child: RefreshIndicator(
-                      onRefresh: () => context.read<LeaveCubit>().fetchLeavesAndTypes(),
-                      color: AppColors.indigo,
-                      child: CustomScrollView(
+                    child: SafeArea(
+                      top: false,
+                      child: RefreshIndicator(
+                        onRefresh: () => context.read<LeaveCubit>().fetchLeavesAndTypes(),
+                        color: AppColors.indigo,
+                        child: CustomScrollView(
                         physics: const AlwaysScrollableScrollPhysics(),
                         slivers: [
                           if (state.status == LeaveStatus.loading && state.leaves.isEmpty)
@@ -141,8 +143,59 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
                               SliverToBoxAdapter(
                                 child: _BalanceSummary(leaveTypes: state.leaveTypes, l10n: l10n),
                               ),
+                            SliverToBoxAdapter(
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  ResponsiveUtil.horizontalPadding(context),
+                                  24,
+                                  ResponsiveUtil.horizontalPadding(context),
+                                  12,
+                                ),
+                                child: Builder(
+                                  builder: (context) {
+                                    final count = state.leaves
+                                        .where((l) => l.state != 'cancel' && l.state != 'refuse')
+                                        .length;
+                                    return Row(
+                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      children: [
+                                        Text(
+                                          'My Requests',
+                                          style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold,
+                                            color: Theme.of(context).colorScheme.onSurface,
+                                          ),
+                                        ),
+                                        if (count > 0)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                            decoration: BoxDecoration(
+                                              color: AppColors.indigo.withValues(alpha: 0.1),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Text(
+                                              '$count Active',
+                                              style: const TextStyle(
+                                                fontSize: 11,
+                                                fontWeight: FontWeight.w700,
+                                                color: AppColors.indigo,
+                                              ),
+                                            ),
+                                          ),
+                                      ],
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
                             SliverPadding(
-                              padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
+                              padding: EdgeInsets.fromLTRB(
+                                ResponsiveUtil.horizontalPadding(context),
+                                0,
+                                ResponsiveUtil.horizontalPadding(context),
+                                96,
+                              ),
                               sliver: Builder(
                                 builder: (context) {
                                   final activeLeaves = state.leaves.where((l) => l.state != 'cancel' && l.state != 'refuse').toList();
@@ -162,6 +215,7 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
                         ],
                       ),
                     ),
+                    ),
                   ),
                 ],
               ),
@@ -175,16 +229,21 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
 
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
+      padding: EdgeInsets.fromLTRB(
+        ResponsiveUtil.horizontalPadding(context),
+        MediaQuery.of(context).padding.top + 8,
+        ResponsiveUtil.horizontalPadding(context),
+        18,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.indigo, AppColors.brightBlue],
+          colors: [Color(0xFF1E1B4B), AppColors.indigo, AppColors.brightBlue],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+          bottomLeft: Radius.circular(28),
+          bottomRight: Radius.circular(28),
         ),
       ),
       child: Row(
@@ -291,25 +350,32 @@ class _BalanceSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isCompact = ResponsiveUtil.isCompact(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(24, 32, 24, 16),
-          child: Text(l10n.leave_balance, 
+          padding: EdgeInsets.fromLTRB(
+            ResponsiveUtil.horizontalPadding(context),
+            20,
+            ResponsiveUtil.horizontalPadding(context),
+            12,
+          ),
+          child: Text(l10n.leave_balance,
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          padding: EdgeInsets.symmetric(horizontal: ResponsiveUtil.horizontalPadding(context)),
           child: GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: ResponsiveUtil.getCrossAxisCount(context, mobile: 2, tablet: 4),
-              crossAxisSpacing: 12,
-              mainAxisSpacing: 12,
-              childAspectRatio: ResponsiveUtil.isTablet(context) ? 1.0 : 1.2,
+              crossAxisCount: ResponsiveUtil.getCrossAxisCount(context, compact: 2, mobile: 2, tablet: 4),
+              crossAxisSpacing: isCompact ? 8 : 12,
+              mainAxisSpacing: isCompact ? 8 : 12,
+              childAspectRatio: isCompact ? 1.4 : (ResponsiveUtil.isTablet(context) ? 1.65 : 1.55),
             ),
             itemCount: leaveTypes.length,
             itemBuilder: (context, index) {
@@ -331,45 +397,97 @@ class _BalanceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Colors.primaries[(type.name.hashCode).abs() % Colors.primaries.length];
-    
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final maxL = type.maxLeaves > 0 ? type.maxLeaves : 0.0;
+    final ratio = maxL > 0 ? (type.remainingLeaves / maxL).clamp(0.0, 1.0) : 0.0;
+
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.shade200, width: 1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: color.withValues(alpha: isDark ? 0.28 : 0.18),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 10,
+            color: color.withValues(alpha: 0.06),
+            blurRadius: 12,
             offset: const Offset(0, 4),
           ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(type.name, 
-            style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontWeight: FontWeight.bold),
-            maxLines: 1, overflow: TextOverflow.ellipsis,
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  type.name,
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.75),
+                    fontWeight: FontWeight.w700,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.event_available_rounded, size: 13, color: color),
+              ),
+            ],
           ),
-          const Spacer(),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              Text(type.remainingLeaves.toStringAsFixed(1), 
-                style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: color)
+              Text(
+                type.remainingLeaves.toStringAsFixed(1),
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, color: color),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 6, left: 4),
-                child: Text("/ ${type.maxLeaves.toInt()}", 
-                  style: TextStyle(fontSize: 12, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontWeight: FontWeight.w500)
+                padding: const EdgeInsets.only(bottom: 3, left: 4),
+                child: Text(
+                  "/ ${type.maxLeaves.toInt()}",
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.5),
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text(l10n.days_available, style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4))),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  value: ratio,
+                  minHeight: 4,
+                  backgroundColor: color.withValues(alpha: 0.12),
+                  valueColor: AlwaysStoppedAnimation(color),
+                ),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                l10n.days_available,
+                style: TextStyle(
+                  fontSize: 10,
+                  color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );
@@ -407,70 +525,138 @@ class _LeaveCard extends StatelessWidget {
     final statusColor = _getStatusColor();
     final typeColor = Colors.primaries[(leave.holidayStatusId?.name.hashCode ?? 0).abs() % Colors.primaries.length];
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
+      margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.grey.shade200, width: 1),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: typeColor.withValues(alpha: isDark ? 0.28 : 0.18),
+          width: 1,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
-            blurRadius: 15,
+            color: typeColor.withValues(alpha: 0.06),
+            blurRadius: 14,
             offset: const Offset(0, 5),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.all(20),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: typeColor.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Icon(Icons.event_note_rounded, size: 18, color: typeColor),
+                      ),
+                      const SizedBox(width: 10),
                       Expanded(
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 4,
-                              height: 20,
-                              decoration: BoxDecoration(
-                                color: typeColor,
-                                borderRadius: BorderRadius.circular(2),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Text(leave.holidayStatusId?.name ?? "Leave Request", 
-                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Theme.of(context).colorScheme.onSurface)
-                              ),
-                            ),
-                          ],
+                        child: Text(
+                          leave.holidayStatusId?.name ?? "Leave Request",
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 15,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
                         ),
                       ),
                       _StatusBadge(text: _getStatusText(l10n), color: statusColor),
                     ],
                   ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Icon(Icons.calendar_today_rounded, size: 14, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5)),
-                      const SizedBox(width: 8),
-                      Text(
-                        "${DateFormat('dd MMM').format(leave.requestDateFrom!)} - ${DateFormat('dd MMM yyyy').format(leave.requestDateTo!)}",
-                        style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withOpacity(0.6), fontSize: 13, fontWeight: FontWeight.w500),
-                      ),
-                      const Spacer(),
-                      Text(leave.durationDisplay ?? "", 
-                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.primaryPurple, fontSize: 16)
-                      ),
-                    ],
+                  const SizedBox(height: 12),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.calendar_today_rounded,
+                          size: 14,
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            leave.requestDateFrom != null && leave.requestDateTo != null
+                                ? "${DateFormat('dd MMM').format(leave.requestDateFrom!)} - ${DateFormat('dd MMM yyyy').format(leave.requestDateTo!)}"
+                                : "",
+                            style: TextStyle(
+                              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.8),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        if (leave.durationDisplay != null && leave.durationDisplay!.isNotEmpty)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            decoration: BoxDecoration(
+                              color: AppColors.indigo.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              leave.durationDisplay!,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                color: AppColors.indigo,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
+                  if (leave.requestUnitHalf || leave.workingScheduleName != null) ...[
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        if (leave.requestUnitHalf)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.brightBlue.withValues(alpha: 0.1),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              leave.halfDayTimeDisplay ??
+                                  (leave.requestDateFromPeriod == 'pm' ? 'Second Half (PM)' : 'First Half (AM)'),
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.brightBlue),
+                            ),
+                          ),
+                        if (leave.workingScheduleName != null)
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: AppColors.indigo.withValues(alpha: 0.08),
+                              borderRadius: BorderRadius.circular(8),
+                            ),
+                            child: Text(
+                              leave.workingScheduleName!,
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: AppColors.indigo),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ],
                   if (leave.name != null && leave.name!.isNotEmpty) ...[
                     const Divider(height: 32),
                     Text(leave.name!, 
@@ -492,10 +678,10 @@ class _LeaveCard extends StatelessWidget {
   Widget _buildActions(BuildContext context, AppLocalizations l10n) {
     return Container(
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant ?? Theme.of(context).dividerColor.withOpacity(0.1),
-        border: Border(top: BorderSide(color: Theme.of(context).dividerColor)),
+        color: Theme.of(context).colorScheme.surfaceContainerHighest.withValues(alpha: 0.35),
+        border: Border(top: BorderSide(color: Theme.of(context).dividerColor.withValues(alpha: 0.3))),
       ),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [

@@ -15,6 +15,8 @@ class LeaveRequest {
   final bool requestUnitHours;
   final double requestHourFrom;
   final double requestHourTo;
+  final String? workingScheduleName;
+  final String? halfDayTimeDisplay;
   final String state; // 'draft', 'confirm', 'refuse', 'validate', 'cancel'
 
   LeaveRequest({
@@ -32,6 +34,8 @@ class LeaveRequest {
     this.requestUnitHours = false,
     this.requestHourFrom = 0.0,
     this.requestHourTo = 0.0,
+    this.workingScheduleName,
+    this.halfDayTimeDisplay,
     this.state = 'draft',
   });
 
@@ -70,6 +74,12 @@ class LeaveRequest {
       requestUnitHours: json['request_unit_hours'] is bool ? json['request_unit_hours'] : false,
       requestHourFrom: _toDouble(json['request_hour_from']),
       requestHourTo: _toDouble(json['request_hour_to']),
+      workingScheduleName: json['working_schedule_name'] != null && json['working_schedule_name'] != false
+          ? json['working_schedule_name'].toString()
+          : null,
+      halfDayTimeDisplay: json['half_day_time_display'] != null && json['half_day_time_display'] != false
+          ? json['half_day_time_display'].toString()
+          : null,
       state: json['state']?.toString() ?? 'draft',
     );
   }

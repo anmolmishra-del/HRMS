@@ -45,36 +45,50 @@ class _LoginScreenState extends State<LoginScreen> {
     final langCode = Localizations.localeOf(context).languageCode;
     final l10n = AppLocalizations.of(context)!;
 
-    return BlocListener<LoginCubit, LoginState>(
-      listenWhen: (previous, current) =>
-          previous.status != current.status ||
-          previous.errorMessage != current.errorMessage ||
-          previous.envKeyword != current.envKeyword,
-      listener: (context, state) {
-        if (state.status == LoginStatus.success) {
-          context.read<ProfileCubit>().fetchProfile();
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(builder: (_) => const MainPage()),
-          );
-        } else if (state.status == LoginStatus.failure) {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage ?? 'Login failed'),
-              backgroundColor: AppColors.red,
-              behavior: SnackBarBehavior.floating,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
-              ),
-            ),
-          );
-        }
-
-        if (_envKeywordController.text != state.envKeyword) {
-          _envKeywordController.text = state.envKeyword;
-        }
-      },
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<LoginCubit, LoginState>(
+          listenWhen: (previous, current) =>
+              previous.status != current.status ||
+              (current.status == LoginStatus.failure &&
+                  previous.errorMessage != current.errorMessage),
+          listener: (context, state) {
+            if (state.status == LoginStatus.loading) {
+              ScaffoldMessenger.of(context).clearSnackBars();
+            } else if (state.status == LoginStatus.success) {
+              ScaffoldMessenger.of(context).clearSnackBars();
+              context.read<ProfileCubit>().fetchProfile();
+              Navigator.pushReplacement(
+                context,
+                MaterialPageRoute(builder: (_) => const MainPage()),
+              );
+            } else if (state.status == LoginStatus.failure &&
+                state.errorMessage != null &&
+                state.errorMessage!.isNotEmpty) {
+              ScaffoldMessenger.of(context).clearSnackBars();
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(state.errorMessage!),
+                  backgroundColor: AppColors.red,
+                  behavior: SnackBarBehavior.floating,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                ),
+              );
+            }
+          },
+        ),
+        BlocListener<LoginCubit, LoginState>(
+          listenWhen: (previous, current) =>
+              previous.envKeyword != current.envKeyword,
+          listener: (context, state) {
+            if (_envKeywordController.text != state.envKeyword) {
+              _envKeywordController.text = state.envKeyword;
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         body: Stack(

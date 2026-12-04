@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter_app/features/attendance/models/shift_models.dart';
 
 enum AttendanceStatus { initial, loading, success, failure }
 
@@ -9,6 +10,7 @@ class AttendanceState extends Equatable {
   final double baseHours; // Total hours from finished sessions
   final List<double> baseWeeklyHours; // Base hours for Mon-Sun fetched from Odoo
   final List<double> weeklyHours; // Live dynamic hours for Mon-Sun (base + active session)
+  final EmployeeShiftInfo? shiftInfo;
   final String? errorMessage;
   final String? successMessage;
 
@@ -19,6 +21,7 @@ class AttendanceState extends Equatable {
     this.baseHours = 0.0,
     this.baseWeeklyHours = const [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
     this.weeklyHours = const [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+    this.shiftInfo,
     this.errorMessage,
     this.successMessage,
   });
@@ -30,6 +33,7 @@ class AttendanceState extends Equatable {
     double? baseHours,
     List<double>? baseWeeklyHours,
     List<double>? weeklyHours,
+    EmployeeShiftInfo? shiftInfo,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -42,6 +46,7 @@ class AttendanceState extends Equatable {
       baseHours: baseHours ?? this.baseHours,
       baseWeeklyHours: baseWeeklyHours ?? this.baseWeeklyHours,
       weeklyHours: weeklyHours ?? this.weeklyHours,
+      shiftInfo: shiftInfo ?? this.shiftInfo,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       successMessage: clearSuccess ? null : (successMessage ?? this.successMessage),
     );
@@ -55,6 +60,7 @@ class AttendanceState extends Equatable {
         baseHours,
         baseWeeklyHours,
         weeklyHours,
+        shiftInfo,
         errorMessage,
         successMessage,
       ];

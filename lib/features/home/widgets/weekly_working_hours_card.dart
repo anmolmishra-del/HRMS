@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app/core/constants/app_colors.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_app/features/attendance/cubit/attendance_cubit.dart';
 import 'package:flutter_app/features/attendance/cubit/attendance_state.dart';
 import 'package:flutter_app/l10n/app_localizations.dart';
 
+/// Modern Weekly Working Hours analytics card with gradient bars and today highlight.
 class WeeklyWorkingHoursCard extends StatelessWidget {
   const WeeklyWorkingHoursCard({super.key});
 
@@ -13,14 +15,10 @@ class WeeklyWorkingHoursCard extends StatelessWidget {
     final int h = totalMinutes ~/ 60;
     final int m = totalMinutes % 60;
     if (h > 0) {
-      if (m > 0) {
-        return l10n.duration_hours_mins(h, m);
-      } else {
-        return h == 1 ? l10n.duration_hours_one : l10n.duration_hours(h);
-      }
-    } else {
-      return m == 1 ? l10n.duration_mins_one : l10n.duration_mins(m);
+      if (m > 0) return l10n.duration_hours_mins(h, m);
+      return h == 1 ? l10n.duration_hours_one : l10n.duration_hours(h);
     }
+    return m == 1 ? l10n.duration_mins_one : l10n.duration_mins(m);
   }
 
   String _formatCompactDuration(double hours) {
@@ -28,173 +26,161 @@ class WeeklyWorkingHoursCard extends StatelessWidget {
     final int totalMinutes = (hours * 60).round();
     final int h = totalMinutes ~/ 60;
     final int m = totalMinutes % 60;
-    if (h > 0) {
-      return m > 0 ? '${h}h ${m}m' : '${h}h';
-    } else {
-      return '${m}m';
-    }
+    if (h > 0) return m > 0 ? '${h}h' : '${h}h';
+    return '${m}m';
   }
 
   @override
   Widget build(BuildContext context) {
-    final List<Color> dayColors = [
-      const Color(0xFFFF7675), // Coral
-      const Color(0xFF6C5CE7), // Purple
-      const Color(0xFF00CEC9), // Turquoise
-      const Color(0xFF0984E3), // Blue
-      const Color(0xFF2ECC71), // Green
-      const Color(0xFFFDCB6E), // Amber
-      const Color(0xFFE74C3C), // Red
-    ];
-    final List<String> dayNames = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    const List<String> dayNames = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+    final todayIndex = DateTime.now().weekday - 1;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return BlocBuilder<AttendanceCubit, AttendanceState>(
       builder: (context, state) {
         final l10n = AppLocalizations.of(context)!;
         final List<double> hoursList = state.weeklyHours;
         final double totalHours = hoursList.fold(0.0, (sum, val) => sum + val);
+        final activeDays = hoursList.where((h) => h > 0).length;
+        final double avgHours = activeDays > 0 ? totalHours / activeDays : 0.0;
 
-        // Find max to scale bar heights, fallback to 8.0/9.0 minimum scale
-        double maxHours = hoursList.fold(0.0, (max, val) => val > max ? val : max);
-        double scaleLimit = maxHours > 9.0 ? maxHours : 9.0;
+        final double maxHours = hoursList.fold(0.0, (max, val) => val > max ? val : max);
+        final double scaleLimit = maxHours > 9.0 ? maxHours : 9.0;
 
         return Container(
           width: double.infinity,
-          height: 160,
-          margin: const EdgeInsets.only(bottom: 20),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: Theme.of(context).cardColor,
+            color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Theme.of(context).dividerColor,
+              color: isDark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : AppColors.indigo.withValues(alpha: 0.08),
             ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.02),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
+                color: Colors.black.withValues(alpha: 0.04),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
-          child: Stack(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                right: -20,
-                top: -20,
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Theme.of(context).primaryColor.withOpacity(0.02),
-                  ),
-                ),
-              ),
-              Positioned(
-                right: 30,
-                bottom: -20,
-                child: Container(
-                  width: 70,
-                  height: 70,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: const Color(0xFF00CEC9).withOpacity(0.03),
-                  ),
-                ),
-              ),
+              // Header Row
               Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Left text column
-                  Expanded(
-                    flex: 4,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          l10n.this_week,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6) ?? const Color(0xFF94A3B8),
-                          ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.this_week,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          _formatDuration(totalHours, l10n),
-                          style: TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold,
-                            color: Theme.of(context).textTheme.bodyLarge?.color,
-                            height: 1.1,
-                          ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        _formatDuration(totalHours, l10n),
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Theme.of(context).colorScheme.onSurface,
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          l10n.working_hours_logged,
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                            color: Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.6) ?? const Color(0xFF64748B),
-                          ),
-                        ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                  // Right bar chart
-                  Expanded(
-                    flex: 6,
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: List.generate(7, (index) {
-                        final double hours = hoursList[index];
-                        final String day = dayNames[index];
-                        final Color color = dayColors[index];
-
-                        final double pct = scaleLimit > 0 ? (hours / scaleLimit) : 0.0;
-                        final double height = 8 + (pct * 62); // Ranges from 8px to 70px
-
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            Text(
-                              hours > 0 ? _formatCompactDuration(hours) : '',
-                              style: TextStyle(
-                                fontSize: 8,
-                                fontWeight: FontWeight.bold,
-                                color: hours > 0
-                                    ? color
-                                    : Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.4) ?? const Color(0xFF64748B),
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Container(
-                              width: 10,
-                              height: height,
-                              decoration: BoxDecoration(
-                                color: hours > 0 ? color : const Color(0xFF475569).withOpacity(0.2),
-                                borderRadius: BorderRadius.circular(4),
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              day,
-                              style: TextStyle(
-                                fontSize: 9,
-                                fontWeight: FontWeight.bold,
-                                color: hours > 0
-                                    ? color
-                                    : Theme.of(context).textTheme.bodyMedium?.color?.withOpacity(0.4) ?? const Color(0xFF64748B),
-                              ),
-                            ),
-                          ],
-                        );
-                      }),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: AppColors.brightBlue.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      'Avg ${avgHours.toStringAsFixed(1)}h / day',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.brightBlue,
+                      ),
                     ),
                   ),
                 ],
+              ),
+              const SizedBox(height: 16),
+              // Bar Chart
+              SizedBox(
+                height: 106,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: List.generate(7, (index) {
+                    final double hours = hoursList[index];
+                    final bool isToday = index == todayIndex;
+                    final double pct = scaleLimit > 0 ? (hours / scaleLimit).clamp(0.0, 1.0) : 0.0;
+                    final double barHeight = 8 + (pct * 64);
+
+                    return Expanded(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          Text(
+                            hours > 0 ? _formatCompactDuration(hours) : '',
+                            style: TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w700,
+                              color: isToday ? AppColors.indigo : AppColors.brightBlue,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Container(
+                            width: 14,
+                            height: barHeight,
+                            decoration: BoxDecoration(
+                              gradient: hours > 0
+                                  ? LinearGradient(
+                                      begin: Alignment.bottomCenter,
+                                      end: Alignment.topCenter,
+                                      colors: isToday
+                                          ? [AppColors.indigo, AppColors.brightBlue]
+                                          : [
+                                              AppColors.brightBlue.withValues(alpha: 0.65),
+                                              const Color(0xFF38BDF8),
+                                            ],
+                                    )
+                                  : null,
+                              color: hours > 0 ? null : Colors.grey.withValues(alpha: 0.2),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: isToday ? AppColors.indigo : Colors.transparent,
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              dayNames[index],
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: isToday
+                                    ? Colors.white
+                                    : Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  }),
+                ),
               ),
             ],
           ),

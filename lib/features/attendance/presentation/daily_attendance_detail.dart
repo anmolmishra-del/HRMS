@@ -84,8 +84,10 @@ class DailyAttendanceDetailPage extends StatelessWidget {
           onPressed: () => Navigator.pop(context),
         ),
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -193,6 +195,7 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                 final outLong = entry['out_longitude'];
                 final hasInLoc = inLat != null && inLat != 0.0;
                 final hasOutLoc = outLat != null && outLat != 0.0;
+                final isAutoCheckOut = entry['out_mode']?.toString() == 'auto_check_out';
 
                 return Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -244,13 +247,36 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Text(
-                                  "${l10n.session_label} #${index + 1}",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 14,
-                                    color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
-                                  ),
+                                Row(
+                                  children: [
+                                    Text(
+                                      "${l10n.session_label} #${index + 1}",
+                                      style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+                                      ),
+                                    ),
+                                    if (isAutoCheckOut) ...[
+                                      const SizedBox(width: 8),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                        decoration: BoxDecoration(
+                                          color: Colors.amber.withValues(alpha: 0.16),
+                                          borderRadius: BorderRadius.circular(8),
+                                          border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.4)),
+                                        ),
+                                        child: Text(
+                                          'Auto Check-Out',
+                                          style: TextStyle(
+                                            fontSize: 10,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.amber.shade900,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -305,6 +331,7 @@ class DailyAttendanceDetailPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }

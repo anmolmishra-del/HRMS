@@ -11,6 +11,7 @@ import 'package:flutter_app/core/utils/shared_pref.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
 import 'package:flutter_app/core/widget/portal_header.dart';
 import 'package:flutter_app/features/home/widgets/action_card.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/features/attendance/presentation/check_in_out.dart';
 import 'package:flutter_app/features/attendance/cubit/attendance_cubit.dart';
 import 'package:flutter_app/features/chat/cubit/chat_cubit.dart';
@@ -57,9 +58,9 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       if (mounted) {
         context.read<ChatCubit>().initChat();
         context.read<NotificationCubit>().fetchNotifications();
-        context.read<ProjectsCubit>().fetchProjects();
+        // context.read<ProjectsCubit>().fetchProjects();
         context.read<LeaveCubit>().fetchLeavesAndTypes();
-        context.read<EventCubit>().fetchEvents();
+        // context.read<EventCubit>().fetchEvents();
         context.read<HolidayCubit>().fetchHolidays();
         _showBirthdayGreeting();
       }
@@ -275,8 +276,10 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       {'title': l10n.doc_box, 'route': Routes.docbox, 'icon': Icons.folder},
       {'title': l10n.job_details, 'route': Routes.jobdetails, 'icon': Icons.work},
       {'title': l10n.notifications, 'route': Routes.notifications, 'icon': Icons.notifications},
-      {'title': l10n.events_list, 'route': Routes.events, 'icon': Icons.event_available},
-      {'title': l10n.projects, 'route': Routes.projects, 'icon': Icons.assignment},
+      // {'title': l10n.events_list, 'route': Routes.events, 'icon': Icons.event_available},
+      // {'title': l10n.projects, 'route': Routes.projects, 'icon': Icons.assignment},
+      {'title': 'Grace & Regularisation', 'route': Routes.attendanceRequests, 'icon': Icons.edit_calendar_rounded},
+      {'title': 'Overtime & On-Duty', 'route': Routes.overtimeOnDuty, 'icon': Icons.more_time_rounded},
     ];
     
     final searchResults = _searchQuery.isEmpty 
@@ -319,28 +322,79 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   ),
                 ),
                 _searchQuery.isEmpty ? SliverPadding(
-                  padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).size.height < 780 ? 12 : 10, 20, 20), // Extra bottom padding for floating nav bar
+                  padding: EdgeInsets.fromLTRB(
+                    ResponsiveUtil.horizontalPadding(context),
+                    MediaQuery.of(context).size.height < 780 ? 12 : 16,
+                    ResponsiveUtil.horizontalPadding(context),
+                    MediaQuery.of(context).padding.bottom + 12,
+                  ),
                   sliver: SliverList(
                     delegate: SliverChildListDelegate([
-                      const CheckInOutCard(),
-                       const SizedBox(height: 10),
-
-                      const WeeklyWorkingHoursCard(),
-                      // const SizedBox(height: 10),
-                      Text(
-                        l10n.quick_actions,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).textTheme.bodyLarge?.color,
+                      if (ResponsiveUtil.isSplitScreen(context))
+                        // Two-pane layout on unfolded foldables & tablets (CheckInOutCard untouched)
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Expanded(
+                              flex: 5,
+                              child: CheckInOutCard(),
+                            ),
+                            const SizedBox(width: 20),
+                            Expanded(
+                              flex: 6,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const WeeklyWorkingHoursCard(),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    l10n.quick_actions,
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  const AttendanceActions(itemCount: 6),
+                                ],
+                              ),
+                            ),
+                          ],
+                        )
+                      else ...[
+                        const CheckInOutCard(),
+                        const SizedBox(height: 16),
+                        const WeeklyWorkingHoursCard(),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              l10n.quick_actions,
+                              style: TextStyle(
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: Theme.of(context).textTheme.bodyLarge?.color,
+                              ),
+                            ),
+                            TextButton(
+                              style: TextButton.styleFrom(
+                                padding: EdgeInsets.zero,
+                                minimumSize: Size.zero,
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                              ),
+                              onPressed: () => Navigator.pushNamed(context, Routes.inOutReport),
+                              child: const Text(
+                                'Attendance Calendar →',
+                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                      // const SizedBox(height: 12),
-                      const AttendanceActions(),
-                       const SizedBox(height: 10),
-                      // const UpcomingHolidaysSection(),
-                      // const SizedBox(height: 24),
-                      // const UpcomingEventsSection(),
+                        const SizedBox(height: 10),
+                        const AttendanceActions(itemCount: 6),
+                      ],
                     ]),
                   ),
                 ) : SliverPadding(

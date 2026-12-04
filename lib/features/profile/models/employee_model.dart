@@ -29,6 +29,15 @@ class Employee {
   final ManyToOne? workLocationId;
   final ManyToOne? leaveManagerId;
 
+  // Shift & Attendance Mode
+  final ManyToOne? resourceCalendarId;
+  final List<int> availableResourceCalendarIds;
+  final String? attendanceMode;
+  final String? workMode;
+  final String? profileShiftTiming;
+  final String? profileShiftDisplay;
+  final String? profileShiftHours;
+
   // Related lists
   final List<ResumeLine> resumeLines;
   final List<EmployeeSkill> skills;
@@ -80,6 +89,13 @@ class Employee {
     this.addressId,
     this.workLocationId,
     this.leaveManagerId,
+    this.resourceCalendarId,
+    this.availableResourceCalendarIds = const [],
+    this.attendanceMode,
+    this.workMode,
+    this.profileShiftTiming,
+    this.profileShiftDisplay,
+    this.profileShiftHours,
     this.resumeLines = const [],
     this.skills = const [],
     this.gender,
@@ -194,6 +210,23 @@ class Employee {
                   ? ManyToOne(id: 0, name: json['work_location'].toString())
                   : null)),
       leaveManagerId: ManyToOne.tryParse(json['leave_manager_id']),
+      resourceCalendarId: ManyToOne.tryParse(json['resource_calendar_id']),
+      availableResourceCalendarIds: _toIntList(json['available_resource_calendar_ids']),
+      attendanceMode: json['attendance_mode'] != null && json['attendance_mode'] != false
+          ? json['attendance_mode'].toString()
+          : null,
+      workMode: json['work_mode'] != null && json['work_mode'] != false
+          ? json['work_mode'].toString()
+          : null,
+      profileShiftTiming: json['profile_shift_timing'] != null && json['profile_shift_timing'] != false
+          ? json['profile_shift_timing'].toString()
+          : null,
+      profileShiftDisplay: json['profile_shift_display'] != null && json['profile_shift_display'] != false
+          ? json['profile_shift_display'].toString()
+          : null,
+      profileShiftHours: json['profile_shift_hours'] != null && json['profile_shift_hours'] != false
+          ? json['profile_shift_hours'].toString()
+          : null,
       resumeLines: (json['resume_line_ids'] is List)
           ? (json['resume_line_ids'] as List)
               .map((e) => ResumeLine.fromJson(e as Map<String, dynamic>))

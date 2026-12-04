@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_app/core/models/odoo_models.dart';
 import 'package:flutter_app/core/utils/shared_pref.dart';
+import 'package:flutter_app/features/attendance/models/shift_models.dart';
 import 'package:flutter_app/network/odoo_service.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:http/http.dart' as http;
@@ -77,6 +79,35 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       // Fetch weekly hours
       final baseWeekly = await _fetchWeeklyHours(odooService, empId);
 
+      // Fetch employee shift timing (non-blocking if unavailable)
+      EmployeeShiftInfo? shiftInfo;
+      try {
+        final rawShift = await odooService.fetchEmployeeShiftRaw(empId);
+        if (rawShift.isNotEmpty) {
+          ShiftCalendar? cal;
+          if (rawShift['calendar_detail'] is Map<String, dynamic>) {
+            final calMap = rawShift['calendar_detail'] as Map<String, dynamic>;
+            final rawLines = calMap['attendance_lines'] as List? ?? [];
+            final lines = rawLines
+                .whereType<Map>()
+                .map((l) => ShiftAttendanceLine.fromJson(Map<String, dynamic>.from(l)))
+                .toList();
+            cal = ShiftCalendar.fromJson(calMap, lines: lines);
+          }
+          shiftInfo = EmployeeShiftInfo(
+            resourceCalendarId: ManyToOne.tryParse(rawShift['resource_calendar_id']),
+            attendanceMode: rawShift['attendance_mode']?.toString() ?? 'office',
+            workMode: rawShift['work_mode']?.toString() ?? 'office',
+            profileShiftTiming: rawShift['profile_shift_timing']?.toString(),
+            profileShiftDisplay: rawShift['profile_shift_display']?.toString(),
+            profileShiftHours: rawShift['profile_shift_hours']?.toString(),
+            calendar: cal,
+          );
+        }
+      } catch (e) {
+        debugPrint('AttendanceCubit: Shift fetch warning: $e');
+      }
+
       // Calculate live weekly hours
       List<double> liveWeekly = List.from(baseWeekly);
       if (isCheckedIn) {
@@ -93,6 +124,7 @@ class AttendanceCubit extends Cubit<AttendanceState> {
         todayHours: _formatHours(baseHours + _calculateCurrentSessionHours()),
         baseWeeklyHours: baseWeekly,
         weeklyHours: liveWeekly,
+        shiftInfo: shiftInfo,
       ));
 
       _startTicker(); // Always start ticker to keep UI clock updated
@@ -283,9 +315,24 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       _startTicker();
     } catch (e) {
       debugPrint('AttendanceCubit Toggle Error: $e');
-      final errorMsg = e.toString().replaceAll('Exception: ', '');
+      final errorMsg = _extractOdooError(e);
       emit(state.copyWith(status: AttendanceStatus.failure, errorMessage: errorMsg));
+      _startTicker(); // Keep live timer running if toggle was rejected
     }
+  }
+
+  String _extractOdooError(Object e) {
+    final str = e.toString();
+    final matches = RegExp(r'message:\s*([^,\}\n]+)').allMatches(str).toList();
+    if (matches.isNotEmpty) {
+      for (final m in matches.reversed) {
+        final msg = m.group(1)?.trim() ?? '';
+        if (msg.isNotEmpty && msg != 'Odoo Server Error') {
+          return msg;
+        }
+      }
+    }
+    return str.replaceAll('Exception: ', '').trim();
   }
 
   /// Retrieves the public IP address of the device.
