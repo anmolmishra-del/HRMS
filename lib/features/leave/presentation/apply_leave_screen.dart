@@ -221,19 +221,45 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
       },
       child: Scaffold(
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          leading: IconButton(
-            icon: Icon(Icons.close_rounded, color: Theme.of(context).colorScheme.onSurface),
-            onPressed: () => Navigator.pop(context),
-          ),
-          title: Text(l10n.request_time_off, 
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)
-          ),
-          centerTitle: true,
-        ),
-        body: BlocBuilder<LeaveCubit, LeaveState>(
+        body: Column(
+          children: [
+            Container(
+              padding: EdgeInsets.fromLTRB(
+                ResponsiveUtil.horizontalPadding(context),
+                MediaQuery.of(context).padding.top + 8,
+                ResponsiveUtil.horizontalPadding(context),
+                18,
+              ),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF1E1B4B), AppColors.indigo, AppColors.brightBlue],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(28),
+                  bottomRight: Radius.circular(28),
+                ),
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.close_rounded, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                  Expanded(
+                    child: Text(
+                      l10n.request_time_off,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  const SizedBox(width: 48),
+                ],
+              ),
+            ),
+            Expanded(
+              child: BlocBuilder<LeaveCubit, LeaveState>(
           builder: (context, state) {
             return SafeArea(
               top: false,
@@ -276,6 +302,9 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
             ),
             );
           },
+        ),
+        ),
+        ],
         ),
       ),
     );

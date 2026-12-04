@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_app/core/constants/app_colors.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/features/profile/cubit/expense_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -65,17 +67,53 @@ class _NewExpensePageState extends State<NewExpensePage> {
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-      appBar: AppBar(
-        title: Text(l10n.new_expense, style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontWeight: FontWeight.bold)),
-        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
-        elevation: 0,
-        iconTheme: IconThemeData(color: Theme.of(context).colorScheme.onSurface),
-      ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(20),
-        child: Form(
-          key: _formKey,
-          child: Column(
+      body: Column(
+        children: [
+          Container(
+            padding: EdgeInsets.fromLTRB(
+              ResponsiveUtil.horizontalPadding(context),
+              MediaQuery.of(context).padding.top + 8,
+              ResponsiveUtil.horizontalPadding(context),
+              18,
+            ),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFF1E1B4B), AppColors.indigo, AppColors.brightBlue],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(28),
+                bottomRight: Radius.circular(28),
+              ),
+            ),
+            child: Row(
+              children: [
+                IconButton(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+                ),
+                Expanded(
+                  child: Text(
+                    l10n.new_expense,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                const SizedBox(width: 48),
+              ],
+            ),
+          ),
+          Expanded(
+            child: SafeArea(
+              top: false,
+              child: ResponsiveUtil.buildConstrained(
+                context,
+                SingleChildScrollView(
+                  padding: EdgeInsets.all(ResponsiveUtil.horizontalPadding(context)),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildSectionTitle(l10n.general_information),
@@ -249,6 +287,11 @@ class _NewExpensePageState extends State<NewExpensePage> {
             ],
           ),
         ),
+      ),
+      ),
+      ),
+      ),
+      ],
       ),
     );
   }

@@ -214,14 +214,17 @@ class CheckInOutCard extends StatelessWidget {
                                     color: AppColors.indigo.withValues(alpha: 0.09),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: Text(
-                                    '$label • ${state.shiftInfo!.displayTodayTiming}',
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.indigo,
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      '$label • ${state.shiftInfo!.displayTodayTiming}',
+                                      maxLines: 1,
+                                      style: const TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.indigo,
+                                      ),
                                     ),
                                   ),
                                 );

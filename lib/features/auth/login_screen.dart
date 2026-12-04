@@ -28,7 +28,7 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   void initState() {
     super.initState();
-    final initialKeyword = context.read<LoginCubit>().state.envKeyword;
+    final initialKeyword = context.read<LoginCubit>().state.envKeyword.toUpperCase();
     _envKeywordController = TextEditingController(text: initialKeyword);
   }
 
@@ -83,8 +83,9 @@ class _LoginScreenState extends State<LoginScreen> {
           listenWhen: (previous, current) =>
               previous.envKeyword != current.envKeyword,
           listener: (context, state) {
-            if (_envKeywordController.text != state.envKeyword) {
-              _envKeywordController.text = state.envKeyword;
+            final upper = state.envKeyword.toUpperCase();
+            if (_envKeywordController.text != upper) {
+              _envKeywordController.text = upper;
             }
           },
         ),
@@ -254,7 +255,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                             MainAxisAlignment.spaceBetween,
                                         children: [
                                           Text(
-                                            "Server Environment Keyword",
+                                            "Organization Code",
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -277,6 +278,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       ),
                                       TextFormField(
                                         controller: _envKeywordController,
+                                        textCapitalization: TextCapitalization.characters,
                                         maxLength: 4,
                                         maxLengthEnforcement:
                                             MaxLengthEnforcement.enforced,
@@ -289,9 +291,14 @@ class _LoginScreenState extends State<LoginScreen> {
                                             }) => null,
                                         inputFormatters: [
                                           LengthLimitingTextInputFormatter(4),
+                                          TextInputFormatter.withFunction(
+                                            (oldValue, newValue) => newValue.copyWith(
+                                              text: newValue.text.toUpperCase(),
+                                            ),
+                                          ),
                                         ],
                                         decoration: InputDecoration(
-                                          hintText: "Enter 4-letter code",
+                                          hintText: "Enter 4-letter organization code",
                                           prefixIcon: const Icon(
                                             Icons.vpn_key_outlined,
                                             color: AppColors.brightBlue,
