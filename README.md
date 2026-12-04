@@ -26,6 +26,7 @@ HireVyn is a cross-platform Flutter employee self-service and applicant-tracking
 
 - Flutter SDK compatible with the version in `pubspec.yaml`
 - Dart SDK `^3.9.2`
+- macOS with Xcode and CocoaPods for iOS builds (iOS deployment target: 15.0)
 - An Odoo server and credentials for a user account
 - Firebase configuration for platforms where push notifications are enabled
 - For Android release builds, a `android/key.properties` file and its referenced keystore
@@ -38,9 +39,18 @@ HireVyn is a cross-platform Flutter employee self-service and applicant-tracking
    flutter pub get
    ```
 
-2. Configure Firebase for your app identifiers. Android configuration is read from `android/app/google-services.json`; provide the corresponding iOS configuration when building for iOS.
+2. Configure Firebase for your app identifiers. Android configuration is read from `android/app/google-services.json`. For iOS, add the Firebase project's `GoogleService-Info.plist` to the Runner target; its registered bundle identifier must match `com.srivyn.HireVyn`.
 
-3. Run the app on a connected device or emulator:
+3. On macOS, install iOS pods after fetching Flutter dependencies:
+
+   ```bash
+   cd ios
+   pod install
+   ```
+
+4. For iOS push notifications, enable the Push Notifications capability for Runner in Xcode, configure signing with the Apple Developer team, and upload the APNs authentication key to the Firebase project. Attendance location is requested only while the app is in use.
+
+5. Run the app on a connected device or emulator:
 
    ```bash
    flutter run

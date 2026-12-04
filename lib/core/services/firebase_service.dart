@@ -36,8 +36,15 @@ class AppFirebaseService {
           FlutterLocalNotificationsPlugin();
       const AndroidInitializationSettings initializationSettingsAndroid =
           AndroidInitializationSettings('@mipmap/ic_launcher');
+      const DarwinInitializationSettings initializationSettingsDarwin =
+          DarwinInitializationSettings(
+        requestAlertPermission: false,
+        requestBadgePermission: false,
+        requestSoundPermission: false,
+      );
       const InitializationSettings initializationSettings = InitializationSettings(
         android: initializationSettingsAndroid,
+        iOS: initializationSettingsDarwin,
       );
 
       await flutterLocalNotificationsPlugin.initialize(
@@ -141,7 +148,7 @@ class AppFirebaseService {
   void _navigateToChat(BuildContext context, int channelId, Map<String, dynamic> data) {
     debugPrint('AppFirebaseService: Navigating to ChatDetailScreen for Channel ID: $channelId');
     final chatCubit = context.read<ChatCubit>();
-    
+
     ChatChannel? targetChannel;
     for (final channel in chatCubit.state.channels) {
       if (channel.id == channelId) {
@@ -166,7 +173,7 @@ class AppFirebaseService {
       } else if (channelTypeStr == 'group') {
         type = ChannelType.group;
       }
-      
+
       final displayName = data['display_name'] ?? data['name'] ?? 'Chat';
       targetChannel = ChatChannel(
         id: channelId,
@@ -192,7 +199,7 @@ class AppFirebaseService {
     if (_pendingChannelId != null && _pendingChannelData != null) {
       final channelId = _pendingChannelId!;
       final data = _pendingChannelData!;
-      
+
       _pendingChannelId = null;
       _pendingChannelData = null;
 
@@ -205,7 +212,7 @@ class AppFirebaseService {
     final data = message.data;
     final channelIdVal = data['channel_id'];
     if (channelIdVal == null) return;
-    
+
     // Parse channelId and verify if the user is currently viewing the active chat
     final channelId = int.tryParse(channelIdVal.toString());
     if (channelId != null) {
@@ -220,7 +227,7 @@ class AppFirebaseService {
     }
 
     final title = message.notification?.title ?? data['display_name'] ?? data['name'] ?? 'New Message';
-    
+
     final String? rawBody = (data['body'] != null && data['body'].toString().isNotEmpty)
         ? data['body'].toString()
         : message.notification?.body;
@@ -248,7 +255,14 @@ class AppFirebaseService {
     );
 
     const NotificationDetails platformChannelSpecifics =
-        NotificationDetails(android: androidPlatformChannelSpecifics);
+        NotificationDetails(
+      android: androidPlatformChannelSpecifics,
+      iOS: DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+      ),
+    );
 
     final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
         FlutterLocalNotificationsPlugin();
@@ -256,7 +270,6 @@ class AppFirebaseService {
     final notifId = channelId ?? 999;
 
     await flutterLocalNotificationsPlugin.show(
-      
       id: notifId,
   title: title,
   body: body,
@@ -267,7 +280,7 @@ class AppFirebaseService {
 
   String parseNotificationBody(String? rawBody, {Map<String, dynamic>? data}) {
     final lowerBody = rawBody?.toLowerCase() ?? '';
-    
+
     // Check for attachment indicators in the HTML or URL
     bool isAttachment = lowerBody.contains('/web/content/') ||
         lowerBody.contains('/web/image/') ||
@@ -303,7 +316,7 @@ class AppFirebaseService {
     if (isAttachment || cleanTextIsFilename || hasAttachmentKey) {
       // Determine file extension/mimetype
       String extension = '';
-      
+
       // Try to find mime-type in data-mimetype="..."
       final mimeMatch = RegExp(r'''data-mimetype=["']([^"']+)["']''').firstMatch(lowerBody);
       String? matchedType;
@@ -352,7 +365,7 @@ class AppFirebaseService {
       // If there is other message text accompanied with the attachment, we want to show the text.
       final filenameMatch = RegExp(r'<a[^>]*>([^<]+)</a>').firstMatch(rawBody ?? '');
       String? filename = filenameMatch?.group(1)?.trim();
-      
+
       String textWithoutFilename = cleanText;
       if (filename != null && filename.isNotEmpty) {
         textWithoutFilename = cleanText.replaceAll(filename, '').trim();
