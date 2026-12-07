@@ -116,46 +116,53 @@ class _HolidayCalendarViewState extends State<_HolidayCalendarView> {
                   // Sort by date
                   displayHolidays.sort((a, b) => (a.dateFrom ?? DateTime(0)).compareTo(b.dateFrom ?? DateTime(0)));
 
-                  return ResponsiveUtil.buildConstrained(
-                    context,
-                    SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildCalendarCard(holidays),
-                          const SizedBox(height: 24),
-                          _buildSearchBar(l10n),
-                          const SizedBox(height: 24),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                "${l10n.holidays_calendar} ${currentMonth.year}",
-                                style:  TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.bold,
-                                  color: Theme.of(context).colorScheme.onSurface,
-                                ),
-                              ),
-                              Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                decoration: BoxDecoration(
-                                  color: AppColors.indigo.withOpacity(0.1),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: Text(
-                                  "${displayHolidays.length} ${l10n.holidays_calendar}",
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: AppColors.indigo,
-                                    fontWeight: FontWeight.bold,
+                  return SafeArea(
+                    top: false,
+                    child: ResponsiveUtil.buildConstrained(
+                      context,
+                      SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        padding: EdgeInsets.all(ResponsiveUtil.horizontalPadding(context)),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildCalendarCard(holidays),
+                            const SizedBox(height: 18),
+                            _buildSearchBar(l10n),
+                            const SizedBox(height: 20),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    "${l10n.holidays_calendar} ${currentMonth.year}",
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 17,
+                                      fontWeight: FontWeight.bold,
+                                      color: Theme.of(context).colorScheme.onSurface,
+                                    ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
+                                const SizedBox(width: 8),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.indigo.withValues(alpha: 0.1),
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Text(
+                                    "${displayHolidays.length} Holidays",
+                                    style: const TextStyle(
+                                      fontSize: 12,
+                                      color: AppColors.indigo,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
                           const SizedBox(height: 16),
                           if (displayHolidays.isEmpty)
                             Padding(
@@ -174,10 +181,11 @@ class _HolidayCalendarViewState extends State<_HolidayCalendarView> {
                               ),
                             ),
                           ...displayHolidays.map((h) => _buildHolidayCard(h)),
-                          const SizedBox(height: 30),
+                          const SizedBox(height: 16),
                         ],
                       ),
                     ),
+                  ),
                   );
                 }
                 return const SizedBox.shrink();
@@ -191,16 +199,21 @@ class _HolidayCalendarViewState extends State<_HolidayCalendarView> {
 
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
+      padding: EdgeInsets.fromLTRB(
+        ResponsiveUtil.horizontalPadding(context),
+        MediaQuery.of(context).padding.top + 8,
+        ResponsiveUtil.horizontalPadding(context),
+        18,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
-          colors: [AppColors.indigo, AppColors.brightBlue],
+          colors: [Color(0xFF1E1B4B), AppColors.indigo, AppColors.brightBlue],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
+          bottomLeft: Radius.circular(28),
+          bottomRight: Radius.circular(28),
         ),
       ),
       child: Column(
@@ -367,6 +380,7 @@ class _HolidayCalendarViewState extends State<_HolidayCalendarView> {
           ),
           const SizedBox(height: 12),
           GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: daysInMonth + firstDayOfMonth,

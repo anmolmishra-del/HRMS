@@ -370,18 +370,32 @@ class AttendanceCubit extends Cubit<AttendanceState> {
       throw 'Location permissions are permanently denied. Please enable them in your phone settings to use attendance.';
     }
 
+    // 1. Try cached last known position first (safe try/catch so errors don't abort)
     try {
-      // Try to get last known position first for near-instant response
       final lastKnown = await Geolocator.getLastKnownPosition();
       if (lastKnown != null) return lastKnown;
+    } catch (_) {}
 
-      // Fallback to current position with a strict time limit
+    // 2. Try fresh medium-accuracy GPS fix (15s timeout)
+    try {
       return await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.medium,
-        timeLimit: const Duration(seconds: 10),
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.medium,
+          timeLimit: Duration(seconds: 15),
+        ),
       );
-    } catch (e) {
-      throw 'Failed to acquire GPS location. Please make sure you are in a clear area and try again.';
+    } catch (_) {
+      // 3. Indoor / cold-start fallback: low-accuracy network/Wi-Fi fix (8s timeout)
+      try {
+        return await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.low,
+            timeLimit: Duration(seconds: 8),
+          ),
+        );
+      } catch (e) {
+        throw 'Failed to acquire GPS location. Please make sure you are in a clear area and try again.';
+      }
     }
   }
 

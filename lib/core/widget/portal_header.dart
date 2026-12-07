@@ -7,6 +7,7 @@ import 'package:flutter_app/core/utils/shared_pref.dart';
 import 'package:flutter_app/core/widget/custome_search_bar.dart';
 import 'package:flutter_app/features/profile/cubit/profile_cubit.dart';
 import 'package:flutter_app/features/profile/cubit/profile_state.dart';
+import 'package:flutter_app/features/main/cubit/main_cubit.dart';
 import 'package:flutter_app/features/notifications/cubit/notification_cubit.dart';
 import 'package:flutter_app/routes.dart';
 
@@ -329,7 +330,11 @@ class _PortalHeaderState extends State<PortalHeader> {
   Widget _buildProfileMenu(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.pushNamed(context, Routes.personalinf);
+        try {
+          context.read<MainCubit>().changeTab(3);
+        } catch (_) {
+          Navigator.pushNamed(context, Routes.jobdetails);
+        }
       },
       child: BlocBuilder<ProfileCubit, ProfileState>(
         builder: (context, state) {

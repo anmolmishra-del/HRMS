@@ -71,6 +71,7 @@ class DashboardKpiStrip extends StatelessWidget {
                 final crossAxisCount = isTablet && !ResponsiveUtil.isSplitScreen(context) ? 4 : 2;
 
                 return GridView.builder(
+                  padding: EdgeInsets.zero,
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: items.length,

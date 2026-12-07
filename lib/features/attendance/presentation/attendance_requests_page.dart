@@ -39,9 +39,9 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 3,
+      length: 2, // Employee-side: Grace & Regularise (Approvals commented out)
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 2),
+      initialIndex: widget.initialTab.clamp(0, 1),
     );
     _cubit = AttendanceRequestsCubit()..fetchAllRequests();
   }
@@ -108,7 +108,7 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
                               state: state,
                               initialDate: widget.initialDate,
                             ),
-                            _ApprovalsTab(state: state),
+                            // _ApprovalsTab(state: state), // Commented out for employee-side
                           ],
                         ),
                       ),
@@ -188,12 +188,12 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
                 fontWeight: FontWeight.bold,
                 fontSize: isCompact ? 11 : 12,
               ),
-              tabs: [
-                const Tab(text: 'Grace'),
-                const Tab(text: 'Regularise'),
-                Tab(
-                  text: pendingCount > 0 ? 'Approvals ($pendingCount)' : 'Approvals',
-                ),
+              tabs: const [
+                Tab(text: 'Grace'),
+                Tab(text: 'Regularise'),
+                // Tab(
+                //   text: pendingCount > 0 ? 'Approvals ($pendingCount)' : 'Approvals',
+                // ),
               ],
             ),
           ),

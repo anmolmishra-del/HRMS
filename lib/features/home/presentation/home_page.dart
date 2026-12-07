@@ -304,7 +304,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                   automaticallyImplyLeading: false,
                   backgroundColor: Colors.transparent,
                   elevation: 0,
-                  toolbarHeight: MediaQuery.of(context).size.height < 780 ? 145 : 170, // Fixed height for header content
+                  toolbarHeight: MediaQuery.of(context).padding.top +
+                      (MediaQuery.of(context).size.height < 780 ? 116 : 128),
                   flexibleSpace: PortalHeader(
                     activePortal: 'hrms',
                     onPortalChanged: (val) async {

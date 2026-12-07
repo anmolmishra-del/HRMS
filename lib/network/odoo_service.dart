@@ -1,8 +1,16 @@
 import 'package:odoo_rpc/odoo_rpc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_app/core/constants/app_colors.dart';
+import 'package:flutter_app/core/utils/shared_pref.dart';
+import 'package:flutter_app/features/auth/login/cubit/login_cubit.dart';
+import 'package:flutter_app/features/auth/login/cubit/login_state.dart';
+import 'package:flutter_app/features/profile/cubit/profile_cubit.dart';
 import 'package:flutter_app/main.dart';
+import 'package:flutter_app/routes.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class OdooService {
+  static bool _isShowingSessionExpiredDialog = false;
   final String baseUrl;
   OdooClient _client;
   Set<String>? _supportedNotificationFields;
@@ -161,6 +169,11 @@ class OdooService {
         debugPrint('====================================================');
       } else {
         debugPrint('OdooService: silent method call failed for $model.$method');
+      }
+
+      if (!silent && e is OdooSessionExpiredException) {
+        _handleSessionExpired();
+        rethrow;
       }
 
       if (!silent && (errorStr.contains('socketexception') || 
@@ -1819,5 +1832,135 @@ class OdooService {
       return Map<String, dynamic>.from(res);
     }
     return null;
+  }
+
+  /// Displays a single global "Session Expired" popup and redirects to LoginScreen.
+  static Future<void> _handleSessionExpired() async {
+    if (_isShowingSessionExpiredDialog) return;
+    final ctx = navigatorKey.currentContext;
+    if (ctx == null) return;
+
+    // Do not show Session Expired while user is actively logging in
+    try {
+      if (ctx.read<LoginCubit>().state.status == LoginStatus.loading) return;
+    } catch (_) {}
+
+    // Only show if user actually had an active session stored
+    final prefs = SharedPref();
+    final isLoggedIn = await prefs.getBool('isLoggedIn') ?? false;
+    final existingSession = await prefs.getObject('session');
+    if (!isLoggedIn || existingSession == null) return;
+
+    _isShowingSessionExpiredDialog = true;
+    try {
+      final dialogCtx = navigatorKey.currentContext;
+      if (dialogCtx == null || !dialogCtx.mounted) return;
+
+      await showDialog<void>(
+        context: dialogCtx,
+        barrierDismissible: false,
+        builder: (context) {
+          final isDark = Theme.of(context).brightness == Brightness.dark;
+          return Dialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+            backgroundColor: Theme.of(context).cardTheme.color ??
+                Theme.of(context).colorScheme.surface,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 360),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(24, 28, 24, 22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            AppColors.indigo.withValues(alpha: isDark ? 0.35 : 0.14),
+                            AppColors.brightBlue.withValues(alpha: isDark ? 0.25 : 0.08),
+                          ],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.lock_clock_rounded,
+                        size: 40,
+                        color: AppColors.indigo,
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Session Expired',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Theme.of(context).colorScheme.onSurface,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Your session has expired due to inactivity or a security update. Please sign in again to continue.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 13,
+                        height: 1.45,
+                        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.65),
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 48,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.indigo,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                        onPressed: () => Navigator.of(context).pop(),
+                        child: const Text(
+                          'Sign In Again',
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      );
+
+      final navCtx = navigatorKey.currentContext;
+      if (navCtx != null && navCtx.mounted) {
+        try {
+          await navCtx.read<LoginCubit>().logout();
+        } catch (_) {
+          await prefs.remove('session');
+          await prefs.remove('employee_data');
+        }
+        try {
+          if (navCtx.mounted) navCtx.read<ProfileCubit>().resetProfile();
+        } catch (_) {}
+      } else {
+        await prefs.remove('session');
+        await prefs.remove('employee_data');
+      }
+
+      navigatorKey.currentState?.pushNamedAndRemoveUntil(
+        Routes.login,
+        (route) => false,
+      );
+    } finally {
+      _isShowingSessionExpiredDialog = false;
+    }
   }
 }

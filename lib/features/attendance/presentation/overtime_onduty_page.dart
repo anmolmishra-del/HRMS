@@ -39,9 +39,9 @@ class _OvertimeOnDutyPageState extends State<OvertimeOnDutyPage>
   void initState() {
     super.initState();
     _tabController = TabController(
-      length: 3,
+      length: 2, // Employee-side: Overtime (OT) & On-Duty (Approvals commented out)
       vsync: this,
-      initialIndex: widget.initialTab.clamp(0, 2),
+      initialIndex: widget.initialTab.clamp(0, 1),
     );
     _cubit = AttendanceRequestsCubit()..fetchAllRequests();
   }
@@ -110,7 +110,7 @@ class _OvertimeOnDutyPageState extends State<OvertimeOnDutyPage>
                               state: state,
                               initialDate: widget.initialDate,
                             ),
-                            _OtOnDutyApprovalsTab(state: state),
+                            // _OtOnDutyApprovalsTab(state: state), // Commented out for employee-side
                           ],
                         ),
                       ),
@@ -190,12 +190,12 @@ class _OvertimeOnDutyPageState extends State<OvertimeOnDutyPage>
                 fontWeight: FontWeight.bold,
                 fontSize: isCompact ? 11 : 12,
               ),
-              tabs: [
-                const Tab(text: 'Overtime (OT)'),
-                const Tab(text: 'On-Duty'),
-                Tab(
-                  text: pendingCount > 0 ? 'Approvals ($pendingCount)' : 'Approvals',
-                ),
+              tabs: const [
+                Tab(text: 'Overtime (OT)'),
+                Tab(text: 'On-Duty'),
+                // Tab(
+                //   text: pendingCount > 0 ? 'Approvals ($pendingCount)' : 'Approvals',
+                // ),
               ],
             ),
           ),

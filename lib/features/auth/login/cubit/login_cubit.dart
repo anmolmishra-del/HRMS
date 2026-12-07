@@ -330,10 +330,15 @@ class LoginCubit extends Cubit<LoginState> {
           debugPrint(
             'FCM Token retrieved: $fcmToken. Updating Odoo res.users...',
           );
-          await odooService.executeModelMethod('res.users', 'write', [
-            [session.userId],
-            {'token': fcmToken},
-          ]);
+          await odooService.executeModelMethod(
+            'res.users',
+            'write',
+            [
+              [session.userId],
+              {'token': fcmToken},
+            ],
+            silent: true,
+          );
           debugPrint('FCM Token updated successfully in Odoo.');
         } else {
           debugPrint('FCM Token is null, skipping update.');

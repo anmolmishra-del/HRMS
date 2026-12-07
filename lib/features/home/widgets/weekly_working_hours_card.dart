@@ -113,17 +113,15 @@ class WeeklyWorkingHoursCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              // Bar Chart
-              SizedBox(
-                height: 106,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: List.generate(7, (index) {
+              // Bar Chart (flexible height so larger iOS/Android font scales never overflow)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: List.generate(7, (index) {
                     final double hours = hoursList[index];
                     final bool isToday = index == todayIndex;
                     final double pct = scaleLimit > 0 ? (hours / scaleLimit).clamp(0.0, 1.0) : 0.0;
-                    final double barHeight = 8 + (pct * 64);
+                    final double barHeight = 8 + (pct * 58);
 
                     return Expanded(
                       child: Column(
@@ -180,7 +178,6 @@ class WeeklyWorkingHoursCard extends StatelessWidget {
                       ),
                     );
                   }),
-                ),
               ),
             ],
           ),
