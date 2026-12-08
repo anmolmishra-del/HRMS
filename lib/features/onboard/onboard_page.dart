@@ -3,6 +3,7 @@ import 'package:flutter_app/l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:flutter_app/core/constants/app_images.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/core/widget/custome_button.dart';
 import 'package:flutter_app/core/utils/shared_pref.dart';
 import 'package:flutter_app/features/auth/login_screen.dart';
@@ -87,80 +88,87 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
 
           SafeArea(
-            child: Column(
-              children: [
-                // ⏭️ Skip Button
-                Align(
-                  alignment: Alignment.topRight,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                    child: TextButton(
-                      onPressed: _goToMain,
-                      child: Text(
-                        l10n.skip,
-                        style: const TextStyle(
-                          color: Colors.blueGrey,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 15,
+            child: ResponsiveUtil.buildConstrained(
+              context,
+              Column(
+                children: [
+                  // ⏭️ Skip Button
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      child: TextButton(
+                        onPressed: _goToMain,
+                        child: Text(
+                          l10n.skip,
+                          style: const TextStyle(
+                            color: Colors.blueGrey,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15,
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
-                // 📄 PageView Content
-                Expanded(
-                  child: PageView.builder(
-                    controller: _controller,
-                    onPageChanged: (index) {
-                      setState(() => _currentPage = index);
-                    },
-                    itemCount: pages.length,
-                    itemBuilder: (context, index) {
-                      return _buildPage(pages[index]);
-                    },
+                  // 📄 PageView Content
+                  Expanded(
+                    child: PageView.builder(
+                      controller: _controller,
+                      onPageChanged: (index) {
+                        setState(() => _currentPage = index);
+                      },
+                      itemCount: pages.length,
+                      itemBuilder: (context, index) {
+                        return _buildPage(pages[index]);
+                      },
+                    ),
                   ),
-                ),
 
-                // 🎛️ Bottom Controls
-                Padding(
-                  padding: const EdgeInsets.all(24.0),
-                  child: Column(
-                    children: [
-                      // Indicators
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          pages.length,
-                          (index) => _buildIndicator(index, langCode),
+                  // 🎛️ Bottom Controls
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      ResponsiveUtil.horizontalPadding(context),
+                      12,
+                      ResponsiveUtil.horizontalPadding(context),
+                      18,
+                    ),
+                    child: Column(
+                      children: [
+                        // Indicators
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(
+                            pages.length,
+                            (index) => _buildIndicator(index, langCode),
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 40),
+                        SizedBox(height: MediaQuery.of(context).size.height < 720 ? 20 : 32),
 
-                      // Action Button
-                      SizedBox(
-                        width: double.infinity,
-                        child: CustomGradientButton(
-                          text: _currentPage == pages.length - 1
-                              ? l10n.get_started
-                              : l10n.next_step,
-                          onPressed: () {
-                            if (_currentPage < pages.length - 1) {
-                              _controller.nextPage(
-                                duration: const Duration(milliseconds: 400),
-                                curve: Curves.easeInOut,
-                              );
-                            } else {
-                              _goToMain();
-                            }
-                          },
+                        // Action Button
+                        SizedBox(
+                          width: double.infinity,
+                          child: CustomGradientButton(
+                            text: _currentPage == pages.length - 1
+                                ? l10n.get_started
+                                : l10n.next_step,
+                            onPressed: () {
+                              if (_currentPage < pages.length - 1) {
+                                _controller.nextPage(
+                                  duration: const Duration(milliseconds: 400),
+                                  curve: Curves.easeInOut,
+                                );
+                              } else {
+                                _goToMain();
+                              }
+                            },
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ],
@@ -203,72 +211,75 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 }
 
  Widget _buildPage(OnboardingData data) {
-  return Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 24),
-    child: Column(
-      children: [
-        const Spacer(),
+  return LayoutBuilder(
+    builder: (context, constraints) {
+      final isCompact = ResponsiveUtil.isCompact(context);
+      final imageSize = (constraints.maxHeight * 0.44).clamp(170.0, 300.0);
 
-        // Illustration
-        Stack(
-          alignment: Alignment.center,
-          children: [
-            Container(
-              height: 320,
-              width: 320,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(
-                  colors: [
-                    const Color(0xFF1976D2).withOpacity(.15),
-                    Colors.transparent,
-                  ],
+      return SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: EdgeInsets.symmetric(horizontal: ResponsiveUtil.horizontalPadding(context)),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Illustration (dynamically sized to available viewport height)
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    height: imageSize,
+                    width: imageSize,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          const Color(0xFF1976D2).withValues(alpha: 0.15),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                  Hero(
+                    tag: data.image,
+                    child: Image.asset(
+                      data.image,
+                      height: imageSize,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: constraints.maxHeight < 520 ? 20 : 32),
+              Text(
+                data.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: isCompact ? 24 : 28,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
+                  height: 1.2,
                 ),
               ),
-            ),
-
-            Hero(
-              tag: data.image,
-              child: Image.asset(
-                data.image,
-                height: 330,
-                fit: BoxFit.contain,
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Text(
+                  data.subtitle,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: isCompact ? 14 : 15,
+                    color: Colors.grey.shade600,
+                    height: 1.6,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-
-        const SizedBox(height: 40),
-
-        Text(
-          data.title,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
-            height: 1.2,
+            ],
           ),
         ),
-
-        const SizedBox(height: 18),
-
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Text(
-            data.subtitle,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 16,
-              color: Colors.grey.shade600,
-              height: 1.7,
-            ),
-          ),
-        ),
-
-        const Spacer(),
-      ],
-    ),
+      );
+    },
   );
  }}
 class OnboardingData {
