@@ -30,6 +30,8 @@ class InOutReportPage extends StatelessWidget {
             Expanded(
               child: SafeArea(
                 top: false,
+                left: false,
+                right: false,
                 child: BlocBuilder<AttendanceReportCubit, AttendanceReportState>(
                 builder: (context, state) {
                   if (state.status == ReportStatus.loading) {

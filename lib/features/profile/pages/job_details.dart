@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/core/utils/shared_pref.dart';
 import 'package:flutter_app/features/attendance/models/shift_models.dart';
 import 'package:flutter_app/features/profile/cubit/profile_cubit.dart';
@@ -74,9 +75,18 @@ class JobDetailsPage extends StatelessWidget {
     return valStr;
   }
 
-  Widget _buildHeader(BuildContext context, dynamic employee, AppLocalizations l10n) {
+  Widget _buildHeader(
+    BuildContext context,
+    dynamic employee,
+    AppLocalizations l10n,
+  ) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 24),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        ResponsiveUtil.safeTopPadding(context),
+        20,
+        24,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.indigo, AppColors.brightBlue],
@@ -94,12 +104,20 @@ class JobDetailsPage extends StatelessWidget {
             children: [
               IconButton(
                 onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+                icon: const Icon(
+                  Icons.arrow_back_ios,
+                  color: Colors.white,
+                  size: 20,
+                ),
               ),
               Expanded(
                 child: Text(
                   l10n.employee_details,
-                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -117,23 +135,37 @@ class JobDetailsPage extends StatelessWidget {
                   children: [
                     Text(
                       _cleanValue(employee.name, defaultVal: "User"),
-                      style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       _cleanValue(employee.jobTitle, defaultVal: "Employee"),
-                      style: TextStyle(color: Colors.white.withOpacity(0.9), fontSize: 14),
+                      style: TextStyle(
+                        color: Colors.white.withOpacity(0.9),
+                        fontSize: 14,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.2),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         _cleanValue(employee.employeeCode, defaultVal: "N/A"),
-                        style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ),
                   ],
@@ -157,7 +189,8 @@ class JobDetailsPage extends StatelessWidget {
             width: 80,
             height: 80,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => const Icon(Icons.person, size: 40, color: Colors.white),
+            errorBuilder: (context, error, stackTrace) =>
+                const Icon(Icons.person, size: 40, color: Colors.white),
           ),
         );
       } catch (e) {
@@ -173,7 +206,9 @@ class JobDetailsPage extends StatelessWidget {
       child: CircleAvatar(
         radius: 40,
         backgroundColor: Colors.white.withOpacity(0.2),
-        child: avatarImage ?? const Icon(Icons.person, size: 40, color: Colors.white),
+        child:
+            avatarImage ??
+            const Icon(Icons.person, size: 40, color: Colors.white),
       ),
     );
   }
@@ -182,10 +217,16 @@ class JobDetailsPage extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
+        color:
+            Theme.of(context).cardTheme.color ??
+            Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(15),
         boxShadow: [
-          BoxShadow(color: Theme.of(context).shadowColor.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4)),
+          BoxShadow(
+            color: Theme.of(context).shadowColor.withOpacity(0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
         ],
       ),
       child: TabBar(
@@ -198,7 +239,10 @@ class JobDetailsPage extends StatelessWidget {
         dividerColor: Colors.transparent,
         indicatorSize: TabBarIndicatorSize.tab,
         labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13),
-        unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+        unselectedLabelStyle: const TextStyle(
+          fontWeight: FontWeight.w500,
+          fontSize: 13,
+        ),
         tabs: [
           Tab(text: l10n.personal),
           Tab(text: l10n.work_bank),
@@ -236,7 +280,13 @@ class _ProfileTab extends StatelessWidget {
           icon: Icons.person_outline_rounded,
           children: [
             _detailRow(context, l10n.gender, employee.gender),
-            _detailRow(context, l10n.birthday, employee.birthday != null ? DateFormat('dd MMM yyyy').format(employee.birthday!) : null),
+            _detailRow(
+              context,
+              l10n.birthday,
+              employee.birthday != null
+                  ? DateFormat('dd MMM yyyy').format(employee.birthday!)
+                  : null,
+            ),
             _detailRow(context, l10n.marital_status, employee.marital),
             _detailRow(context, l10n.blood_group, employee.bloodGroup),
           ],
@@ -250,7 +300,11 @@ class _ProfileTab extends StatelessWidget {
             _detailRow(context, l10n.aadhar_no, employee.aadharNo),
             _detailRow(context, l10n.pan_no, employee.panNo),
             _detailRow(context, l10n.passport_id, employee.passportId),
-            _detailRow(context, l10n.identification_id, employee.identificationId),
+            _detailRow(
+              context,
+              l10n.identification_id,
+              employee.identificationId,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -260,7 +314,11 @@ class _ProfileTab extends StatelessWidget {
           icon: Icons.location_on_outlined,
           children: [
             _detailRow(context, l10n.current_address, employee.address),
-            _detailRow(context, l10n.permanent_address, employee.permanentAddress),
+            _detailRow(
+              context,
+              l10n.permanent_address,
+              employee.permanentAddress,
+            ),
           ],
         ),
         const SizedBox(height: 24),
@@ -286,11 +344,25 @@ class _WorkTab extends StatelessWidget {
           icon: Icons.work_outline_rounded,
           children: [
             _detailRow(context, l10n.department, employee.departmentId?.name),
-            _detailRow(context, l10n.reporting_manager, employee.parentId?.name),
+            _detailRow(
+              context,
+              l10n.reporting_manager,
+              employee.parentId?.name,
+            ),
             _detailRow(context, l10n.coach, employee.coachId?.name),
-            _detailRow(context, l10n.date_of_joining, employee.doj != null ? DateFormat('dd MMM yyyy').format(employee.doj!) : null),
+            _detailRow(
+              context,
+              l10n.date_of_joining,
+              employee.doj != null
+                  ? DateFormat('dd MMM yyyy').format(employee.doj!)
+                  : null,
+            ),
             _detailRow(context, l10n.employment_type, employee.empType?.name),
-            _detailRow(context, l10n.work_location, employee.workLocationId?.name),
+            _detailRow(
+              context,
+              l10n.work_location,
+              employee.workLocationId?.name,
+            ),
           ],
         ),
         const SizedBox(height: 16),
@@ -313,14 +385,25 @@ class _WorkTab extends StatelessWidget {
   }
 }
 
-Widget _buildCard({required BuildContext context, required String title, required IconData icon, required List<Widget> children}) {
+Widget _buildCard({
+  required BuildContext context,
+  required String title,
+  required IconData icon,
+  required List<Widget> children,
+}) {
   return Container(
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
-      color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
+      color:
+          Theme.of(context).cardTheme.color ??
+          Theme.of(context).colorScheme.surface,
       borderRadius: BorderRadius.circular(24),
       boxShadow: [
-        BoxShadow(color: Theme.of(context).shadowColor.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4)),
+        BoxShadow(
+          color: Theme.of(context).shadowColor.withOpacity(0.05),
+          blurRadius: 10,
+          offset: const Offset(0, 4),
+        ),
       ],
     ),
     child: Column(
@@ -330,9 +413,15 @@ Widget _buildCard({required BuildContext context, required String title, require
           children: [
             Icon(icon, color: AppColors.indigo, size: 18),
             const SizedBox(width: 8),
-            Text(
-              title,
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Theme.of(context).colorScheme.onSurface,
+                ),
+              ),
             ),
           ],
         ),
@@ -346,7 +435,8 @@ Widget _buildCard({required BuildContext context, required String title, require
 Widget _detailRow(BuildContext context, String label, String? value) {
   if (value == null || value.isEmpty) return const SizedBox.shrink();
   final cleaned = value.trim().toLowerCase();
-  if (cleaned == "false" || cleaned == "null" || cleaned == "n/a") return const SizedBox.shrink();
+  if (cleaned == "false" || cleaned == "null" || cleaned == "n/a")
+    return const SizedBox.shrink();
   return Padding(
     padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(
@@ -356,14 +446,21 @@ Widget _detailRow(BuildContext context, String label, String? value) {
           flex: 2,
           child: Text(
             label,
-            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 12,
+            ),
           ),
         ),
         Expanded(
           flex: 3,
           child: Text(
             value,
-            style: TextStyle(color: Theme.of(context).colorScheme.onSurface, fontSize: 12, fontWeight: FontWeight.w600),
+            style: TextStyle(
+              color: Theme.of(context).colorScheme.onSurface,
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+            ),
             textAlign: TextAlign.right,
           ),
         ),
@@ -393,11 +490,16 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
   @override
   void initState() {
     super.initState();
-    _shiftDisplay = widget.employee.profileShiftDisplay ?? widget.employee.resourceCalendarId?.name;
-    _shiftTiming = widget.employee.profileShiftHours ?? widget.employee.profileShiftTiming;
+    _shiftDisplay =
+        widget.employee.profileShiftDisplay ??
+        widget.employee.resourceCalendarId?.name;
+    _shiftTiming =
+        widget.employee.profileShiftHours ?? widget.employee.profileShiftTiming;
     _attendanceMode = widget.employee.attendanceMode;
     _workMode = widget.employee.workMode;
-    _availableIds = List<int>.from(widget.employee.availableResourceCalendarIds ?? []);
+    _availableIds = List<int>.from(
+      widget.employee.availableResourceCalendarIds ?? [],
+    );
     _loadLiveShift();
   }
 
@@ -417,21 +519,31 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
             final calMap = raw['calendar_detail'] as Map<String, dynamic>;
             final lines = (calMap['attendance_lines'] as List? ?? [])
                 .whereType<Map>()
-                .map((l) => ShiftAttendanceLine.fromJson(Map<String, dynamic>.from(l)))
+                .map(
+                  (l) => ShiftAttendanceLine.fromJson(
+                    Map<String, dynamic>.from(l),
+                  ),
+                )
                 .toList();
             cal = ShiftCalendar.fromJson(calMap, lines: lines);
           }
           setState(() {
             _activeCalendar = cal;
-            _shiftDisplay = (raw['profile_shift_display'] != null && raw['profile_shift_display'] != false)
+            _shiftDisplay =
+                (raw['profile_shift_display'] != null &&
+                    raw['profile_shift_display'] != false)
                 ? raw['profile_shift_display'].toString()
                 : cal?.name ?? _shiftDisplay;
-            _shiftTiming = (raw['profile_shift_hours'] != null && raw['profile_shift_hours'] != false)
+            _shiftTiming =
+                (raw['profile_shift_hours'] != null &&
+                    raw['profile_shift_hours'] != false)
                 ? raw['profile_shift_hours'].toString()
-                : (raw['profile_shift_timing'] != null && raw['profile_shift_timing'] != false
-                    ? raw['profile_shift_timing'].toString()
-                    : cal?.getShiftWindowForWeekday(DateTime.now().weekday));
-            _attendanceMode = raw['attendance_mode']?.toString() ?? _attendanceMode;
+                : (raw['profile_shift_timing'] != null &&
+                          raw['profile_shift_timing'] != false
+                      ? raw['profile_shift_timing'].toString()
+                      : cal?.getShiftWindowForWeekday(DateTime.now().weekday));
+            _attendanceMode =
+                raw['attendance_mode']?.toString() ?? _attendanceMode;
             _workMode = raw['work_mode']?.toString() ?? _workMode;
             final avail = raw['available_resource_calendar_ids'];
             if (avail is List) {
@@ -462,7 +574,10 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
         options = rawList.map((m) {
           final lines = (m['attendance_lines'] as List? ?? [])
               .whereType<Map>()
-              .map((l) => ShiftAttendanceLine.fromJson(Map<String, dynamic>.from(l)))
+              .map(
+                (l) =>
+                    ShiftAttendanceLine.fromJson(Map<String, dynamic>.from(l)),
+              )
               .toList();
           return ShiftCalendar.fromJson(m, lines: lines);
         }).toList();
@@ -507,10 +622,17 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
                       final isCurrent = _activeCalendar?.id == cal.id;
                       return ListTile(
                         leading: Icon(
-                          isCurrent ? Icons.check_circle : Icons.schedule_rounded,
-                          color: isCurrent ? AppColors.successGreen : AppColors.indigo,
+                          isCurrent
+                              ? Icons.check_circle
+                              : Icons.schedule_rounded,
+                          color: isCurrent
+                              ? AppColors.successGreen
+                              : AppColors.indigo,
                         ),
-                        title: Text(cal.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                        title: Text(
+                          cal.name,
+                          style: const TextStyle(fontWeight: FontWeight.w600),
+                        ),
                         subtitle: Text(
                           '${cal.getShiftWindowForWeekday(DateTime.now().weekday)} • ${cal.hoursPerDay.toStringAsFixed(1)}h/day',
                         ),
@@ -527,9 +649,15 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
 
       if (selected != null && mounted) {
         setState(() => _loading = true);
-        final updateOdoo = OdooService(baseUrl, session: OdooSession.fromJson(sobj));
+        final updateOdoo = OdooService(
+          baseUrl,
+          session: OdooSession.fromJson(sobj),
+        );
         try {
-          await updateOdoo.updateEmployeeShift(widget.employee.id as int, selected.id);
+          await updateOdoo.updateEmployeeShift(
+            widget.employee.id as int,
+            selected.id,
+          );
           await _loadLiveShift();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
@@ -562,7 +690,8 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
 
   @override
   Widget build(BuildContext context) {
-    final startStr = _activeCalendar != null && _activeCalendar!.shiftStartTime > 0
+    final startStr =
+        _activeCalendar != null && _activeCalendar!.shiftStartTime > 0
         ? ShiftCalendar.formatDecimalHour(_activeCalendar!.shiftStartTime)
         : null;
     final endStr = _activeCalendar != null && _activeCalendar!.shiftEndTime > 0
@@ -572,7 +701,9 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
+        color:
+            Theme.of(context).cardTheme.color ??
+            Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
@@ -587,7 +718,11 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
         children: [
           Row(
             children: [
-              const Icon(Icons.schedule_rounded, color: AppColors.indigo, size: 18),
+              const Icon(
+                Icons.schedule_rounded,
+                color: AppColors.indigo,
+                size: 18,
+              ),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -609,12 +744,26 @@ class _ShiftTimingCardState extends State<_ShiftTimingCard> {
             ],
           ),
           const Divider(height: 16),
-          _detailRow(context, 'Assigned Shift', _shiftDisplay ?? 'Not Assigned'),
-          _detailRow(context, 'Shift Timing', _shiftTiming ?? '09:00 AM - 06:00 PM'),
+          _detailRow(
+            context,
+            'Assigned Shift',
+            _shiftDisplay ?? 'Not Assigned',
+          ),
+          _detailRow(
+            context,
+            'Shift Timing',
+            _shiftTiming ?? '09:00 AM - 06:00 PM',
+          ),
           if (startStr != null) _detailRow(context, 'Shift Start', startStr),
           if (endStr != null) _detailRow(context, 'Shift End', endStr),
-          if (_attendanceMode != null) _detailRow(context, 'Attendance Mode', _attendanceMode!.toUpperCase()),
-          if (_workMode != null) _detailRow(context, 'Work Mode', _workMode!.toUpperCase()),
+          if (_attendanceMode != null)
+            _detailRow(
+              context,
+              'Attendance Mode',
+              _attendanceMode!.toUpperCase(),
+            ),
+          if (_workMode != null)
+            _detailRow(context, 'Work Mode', _workMode!.toUpperCase()),
         ],
       ),
     );

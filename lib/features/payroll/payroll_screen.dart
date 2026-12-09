@@ -265,6 +265,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
           ),
           backgroundColor: isDarkMode ? Colors.grey[900] : Colors.grey[50],
           body: SafeArea(
+            left: false,
+            right: false,
             child: RefreshIndicator(
               onRefresh: () async {
                 await _loadDynamicData();

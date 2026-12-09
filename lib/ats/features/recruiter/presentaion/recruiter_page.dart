@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/ats/features/recruiter/cubit/recruiter_cubit.dart';
 import 'package:flutter_app/ats/features/recruiter/state/recruiter_profile_state.dart';
 import 'package:flutter_app/ats/features/auth/cubit/login_cubit.dart';
@@ -20,7 +21,7 @@ class RecruiterProfilePage extends StatelessWidget {
             return SingleChildScrollView(
               child: Column(
                 children: [
-                  SizedBox(height: 50),
+                  SizedBox(height: ResponsiveUtil.safeTopPadding(context)),
                   // TOP HEADER
                   Row(
                     children: [

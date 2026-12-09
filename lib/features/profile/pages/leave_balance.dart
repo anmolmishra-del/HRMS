@@ -25,22 +25,30 @@ class LeaveBalanceModernPage extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                   Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "John Malik",
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: Theme.of(context).colorScheme.onSurface,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "John Malik",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.bold,
+                            color: Theme.of(context).colorScheme.onSurface,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text("Team Lead", style: TextStyle(color: Colors.grey)),
-                    ],
+                        const SizedBox(height: 4),
+                        const Text(
+                          "Team Lead",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ],
+                    ),
                   ),
-                  const Spacer(),
                   _circleIcon(context, Icons.add),
                   const SizedBox(width: 10),
                   _circleIcon(context, Icons.chat_bubble_outline),
@@ -103,19 +111,26 @@ class LeaveBalanceModernPage extends StatelessWidget {
               const SizedBox(height: 14),
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  QuickActionCard(
-                    icon: Icons.beach_access,
-                    label: l10n.book_leave,
+                  Expanded(
+                    child: QuickActionCard(
+                      icon: Icons.beach_access,
+                      label: l10n.book_leave,
+                    ),
                   ),
-                  QuickActionCard(
-                    icon: Icons.local_hospital,
-                    label: l10n.report_sick,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: QuickActionCard(
+                      icon: Icons.local_hospital,
+                      label: l10n.report_sick,
+                    ),
                   ),
-                  QuickActionCard(
-                    icon: Icons.mail_outline,
-                    label: l10n.contact_hr,
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: QuickActionCard(
+                      icon: Icons.mail_outline,
+                      label: l10n.contact_hr,
+                    ),
                   ),
                 ],
               ),
@@ -244,7 +259,6 @@ class QuickActionCard extends StatelessWidget {
         debugPrint("$label Clicked");
       },
       child: Container(
-        width: 105,
         padding: const EdgeInsets.symmetric(vertical: 16),
         decoration: BoxDecoration(
           color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
@@ -261,7 +275,16 @@ class QuickActionCard extends StatelessWidget {
           children: [
             Icon(icon, color: Colors.blue),
             const SizedBox(height: 8),
-            Text(label, style: TextStyle(fontSize: 13, color: Theme.of(context).colorScheme.onSurface)),
+            Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                color: Theme.of(context).colorScheme.onSurface,
+              ),
+            ),
           ],
         ),
       ),

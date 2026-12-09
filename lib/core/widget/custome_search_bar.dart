@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class CustomSearchBar extends StatelessWidget {
+  static const double preferredHeight = 50;
+
   final String hintText;
   final TextEditingController? controller;
   final ValueChanged<String>? onChanged;
@@ -23,7 +25,7 @@ class CustomSearchBar extends StatelessWidget {
     return Padding(
       padding: padding,
       child: Container(
-        height: 50,
+        height: preferredHeight,
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(0.15),
           borderRadius: BorderRadius.circular(30),
@@ -34,17 +36,17 @@ class CustomSearchBar extends StatelessWidget {
           onChanged: onChanged,
           readOnly: readOnly,
           onTap: onTap,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: 15,
-          ),
+          style: const TextStyle(color: Colors.white, fontSize: 15),
           decoration: InputDecoration(
             hintText: hintText,
             hintStyle: TextStyle(
               color: Colors.white.withOpacity(0.6),
               fontSize: 15,
             ),
-            prefixIcon: Icon(Icons.search_rounded, color: Colors.white.withOpacity(0.8)),
+            prefixIcon: Icon(
+              Icons.search_rounded,
+              color: Colors.white.withOpacity(0.8),
+            ),
             filled: true,
             fillColor: Colors.transparent,
             contentPadding: const EdgeInsets.symmetric(

@@ -167,7 +167,12 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 40),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        ResponsiveUtil.safeTopPadding(context),
+        20,
+        40,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.indigo, AppColors.brightBlue],

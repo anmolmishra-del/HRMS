@@ -32,6 +32,10 @@ class ResponsiveUtil {
     return 18.0;
   }
 
+  static double safeTopPadding(BuildContext context, {double spacing = 16.0}) {
+    return MediaQuery.of(context).padding.top + spacing;
+  }
+
   static int getCrossAxisCount(
     BuildContext context, {
     int compact = 2,

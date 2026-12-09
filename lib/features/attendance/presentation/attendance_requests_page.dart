@@ -127,7 +127,7 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
     return Container(
       padding: EdgeInsets.fromLTRB(
         ResponsiveUtil.horizontalPadding(context),
-        52,
+        MediaQuery.of(context).padding.top + (isCompact ? 8 : 16),
         ResponsiveUtil.horizontalPadding(context),
         16,
       ),
@@ -994,7 +994,12 @@ class _DatePickerField extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(DateFormat('dd MMM yyyy').format(date)),
+            Flexible(
+              child: Text(
+                DateFormat('dd MMM yyyy').format(date),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
             const Icon(Icons.calendar_today_rounded, size: 16, color: AppColors.indigo),
           ],
         ),
@@ -1021,7 +1026,9 @@ class _TimePickerField extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(time.format(context)),
+            Flexible(
+              child: Text(time.format(context), overflow: TextOverflow.ellipsis),
+            ),
             const Icon(Icons.access_time_rounded, size: 16, color: AppColors.indigo),
           ],
         ),

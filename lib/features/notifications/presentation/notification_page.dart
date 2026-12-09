@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/features/notifications/cubit/notification_cubit.dart';
 import 'package:flutter_app/features/notifications/models/notification_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -44,34 +45,37 @@ class NotificationPage extends StatelessWidget {
   Widget _buildFilterChips(BuildContext context, NotificationState state, AppLocalizations l10n) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 10),
-      child: Row(
-        children: [
-          _buildChip(
-            context,
-            l10n.all,
-            state.notifications.length,
-            state.filter == NotificationFilter.all,
-            () => context.read<NotificationCubit>().setFilter(NotificationFilter.all),
-          ),
-          const SizedBox(width: 12),
-          _buildChip(
-            context,
-            l10n.unread,
-            state.notifications.where((n) => !n.isRead).length,
-            state.filter == NotificationFilter.unread,
-            () => context.read<NotificationCubit>().setFilter(NotificationFilter.unread),
-            color: AppColors.brightBlue,
-          ),
-          const SizedBox(width: 12),
-          _buildChip(
-            context,
-            l10n.read,
-            state.notifications.where((n) => n.isRead).length,
-            state.filter == NotificationFilter.read,
-            () => context.read<NotificationCubit>().setFilter(NotificationFilter.read),
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
-          ),
-        ],
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _buildChip(
+              context,
+              l10n.all,
+              state.notifications.length,
+              state.filter == NotificationFilter.all,
+              () => context.read<NotificationCubit>().setFilter(NotificationFilter.all),
+            ),
+            const SizedBox(width: 12),
+            _buildChip(
+              context,
+              l10n.unread,
+              state.notifications.where((n) => !n.isRead).length,
+              state.filter == NotificationFilter.unread,
+              () => context.read<NotificationCubit>().setFilter(NotificationFilter.unread),
+              color: AppColors.brightBlue,
+            ),
+            const SizedBox(width: 12),
+            _buildChip(
+              context,
+              l10n.read,
+              state.notifications.where((n) => n.isRead).length,
+              state.filter == NotificationFilter.read,
+              () => context.read<NotificationCubit>().setFilter(NotificationFilter.read),
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -132,7 +136,12 @@ class NotificationPage extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context, NotificationState state, AppLocalizations l10n) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 60, 20, 32),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        ResponsiveUtil.safeTopPadding(context),
+        20,
+        32,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.indigo, AppColors.brightBlue],

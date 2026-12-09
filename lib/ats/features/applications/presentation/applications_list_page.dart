@@ -14,7 +14,11 @@ import 'application_detail_page.dart';
 class ApplicationsListPage extends StatelessWidget {
   final int? filterJobId;
   final bool showBackButton;
-  const ApplicationsListPage({super.key, this.filterJobId, this.showBackButton = true});
+  const ApplicationsListPage({
+    super.key,
+    this.filterJobId,
+    this.showBackButton = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -30,19 +34,25 @@ class ApplicationsListPage extends StatelessWidget {
 
             final filtered = state.applications.where((app) {
               // 0. Job ID Filter
-              if (filterJobId != null && app.jobId != filterJobId && app.hrJobRecruitmentId != filterJobId) {
+              if (filterJobId != null &&
+                  app.jobId != filterJobId &&
+                  app.hrJobRecruitmentId != filterJobId) {
                 return false;
               }
 
               // 1. Stage/Status Filter
               bool matchesTab = true;
               if (state.selectedTab != 'All') {
-                matchesTab = app.applicationStatus.toLowerCase() == state.selectedTab.toLowerCase() ||
-                             app.stageName.toLowerCase() == state.selectedTab.toLowerCase();
+                matchesTab =
+                    app.applicationStatus.toLowerCase() ==
+                        state.selectedTab.toLowerCase() ||
+                    app.stageName.toLowerCase() ==
+                        state.selectedTab.toLowerCase();
               }
 
               // 2. Search Query Filter
-              final matchesSearch = app.name.toLowerCase().contains(searchLower) ||
+              final matchesSearch =
+                  app.name.toLowerCase().contains(searchLower) ||
                   app.candidateName.toLowerCase().contains(searchLower) ||
                   app.emailFrom.toLowerCase().contains(searchLower) ||
                   app.jobName.toLowerCase().contains(searchLower) ||
@@ -55,7 +65,7 @@ class ApplicationsListPage extends StatelessWidget {
               children: [
                 // Premium Header Card
                 _buildHeader(context, cubit, state),
-                
+
                 // Horizontal Tabs for Status/Stages
                 _buildStageTabs(cubit, state),
 
@@ -64,17 +74,30 @@ class ApplicationsListPage extends StatelessWidget {
                 // Applications List
                 Expanded(
                   child: state.isLoading
-                      ? const Center(child: CircularProgressIndicator(color: AppColors.primary))
+                      ? const Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.primary,
+                          ),
+                        )
                       : filtered.isEmpty
-                          ? _buildEmptyState(context, state.selectedTab)
-                          : ListView.builder(
-                              padding: const EdgeInsets.only(left: 16, right: 16, top: 8, bottom: 100),
-                              physics: const BouncingScrollPhysics(),
-                              itemCount: filtered.length,
-                              itemBuilder: (context, index) {
-                                return _buildApplicationCard(context, filtered[index], cubit);
-                              },
-                            ),
+                      ? _buildEmptyState(context, state.selectedTab)
+                      : ListView.builder(
+                          padding: const EdgeInsets.only(
+                            left: 16,
+                            right: 16,
+                            top: 8,
+                            bottom: 100,
+                          ),
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: filtered.length,
+                          itemBuilder: (context, index) {
+                            return _buildApplicationCard(
+                              context,
+                              filtered[index],
+                              cubit,
+                            );
+                          },
+                        ),
                 ),
               ],
             );
@@ -84,11 +107,20 @@ class ApplicationsListPage extends StatelessWidget {
     );
   }
 
-  Widget _buildHeader(BuildContext context, ApplicationsCubit cubit, ApplicationsState state) {
+  Widget _buildHeader(
+    BuildContext context,
+    ApplicationsCubit cubit,
+    ApplicationsState state,
+  ) {
     final l10n = AppLocalizations.of(context);
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.of(context).padding.top + 16, 20, 24),
+      padding: EdgeInsets.fromLTRB(
+        20,
+        MediaQuery.of(context).padding.top + 16,
+        20,
+        24,
+      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFF1E3A8A), Color(0xFF3B82F6)],
@@ -131,7 +163,11 @@ class ApplicationsListPage extends StatelessWidget {
                           IconButton(
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(),
-                            icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white, size: 20),
+                            icon: const Icon(
+                              Icons.arrow_back_ios_new_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                             onPressed: () => Navigator.of(context).pop(),
                           ),
                           const SizedBox(width: 12),
@@ -159,18 +195,35 @@ class ApplicationsListPage extends StatelessWidget {
                   ),
                   IconButton(
                     onPressed: cubit.refresh,
-                    icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+                    icon: const Icon(
+                      Icons.refresh_rounded,
+                      color: Colors.white,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 20),
               TextField(
                 onChanged: cubit.search,
-                style:  TextStyle(color: Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF0F172A), fontSize: 15),
+                style: TextStyle(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? Colors.white
+                      : const Color(0xFF0F172A),
+                  fontSize: 15,
+                ),
                 decoration: InputDecoration(
-                  hintText: l10n?.ats_search_apps_hint ?? "Search subject, job, email, or candidate...",
-                  hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 14),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 22),
+                  hintText:
+                      l10n?.ats_search_apps_hint ??
+                      "Search subject, job, email, or candidate...",
+                  hintStyle: const TextStyle(
+                    color: Color(0xFF94A3B8),
+                    fontSize: 14,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: Color(0xFF64748B),
+                    size: 22,
+                  ),
                   filled: true,
                   fillColor: Theme.of(context).cardColor,
                   contentPadding: const EdgeInsets.symmetric(vertical: 16),
@@ -214,10 +267,14 @@ class ApplicationsListPage extends StatelessWidget {
               margin: const EdgeInsets.only(right: 8),
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               decoration: BoxDecoration(
-                color: isActive ? AppColors.primary : Theme.of(context).cardColor,
+                color: isActive
+                    ? AppColors.primary
+                    : Theme.of(context).cardColor,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: isActive ? Colors.transparent : const Color(0xFFE2E8F0),
+                  color: isActive
+                      ? Colors.transparent
+                      : const Color(0xFFE2E8F0),
                 ),
                 boxShadow: [
                   if (isActive)
@@ -245,7 +302,11 @@ class ApplicationsListPage extends StatelessWidget {
     );
   }
 
-  Widget _buildApplicationCard(BuildContext context, HrApplicant app, ApplicationsCubit cubit) {
+  Widget _buildApplicationCard(
+    BuildContext context,
+    HrApplicant app,
+    ApplicationsCubit cubit,
+  ) {
     final l10n = AppLocalizations.of(context);
     Color statusColor = Colors.orange;
     if (app.applicationStatus == 'Hired') statusColor = Colors.green;
@@ -254,13 +315,19 @@ class ApplicationsListPage extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        border: Border(left: BorderSide(color: Colors.primaries[app.userId.hashCode % Colors.primaries.length], width: 4)),
+        border: Border(
+          left: BorderSide(
+            color:
+                Colors.primaries[app.userId.hashCode % Colors.primaries.length],
+            width: 4,
+          ),
+        ),
         color: Theme.of(context).cardColor,
         borderRadius: BorderRadius.circular(24),
         boxShadow: const [
           BoxShadow(
             color: Color(0x050F172A),
-          blurRadius: 16,
+            blurRadius: 16,
             offset: Offset(0, 4),
           ),
         ],
@@ -289,17 +356,20 @@ class ApplicationsListPage extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                     CircleAvatar(
-  radius: 22,
-  backgroundColor: AppColors.primary.withOpacity(0.1),
-  backgroundImage: app.candidateImage != null &&
-          app.candidateImage!.isNotEmpty
-      ? MemoryImage(base64Decode(app.candidateImage!))
-      : null,
-  child: app.candidateImage == null || app.candidateImage!.isEmpty
-      ? const Icon(Icons.person)
-      : null,
-),
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: AppColors.primary.withOpacity(0.1),
+                        backgroundImage:
+                            app.candidateImage != null &&
+                                app.candidateImage!.isNotEmpty
+                            ? MemoryImage(base64Decode(app.candidateImage!))
+                            : null,
+                        child:
+                            app.candidateImage == null ||
+                                app.candidateImage!.isEmpty
+                            ? const Icon(Icons.person)
+                            : null,
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -310,13 +380,24 @@ class ApplicationsListPage extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).brightness == Brightness.dark ? Colors.white : const Color(0xFF0F172A),
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? Colors.white
+                                    : const Color(0xFF0F172A),
                               ),
                             ),
                             const SizedBox(height: 3),
                             Text(
                               "${l10n?.ats_candidate_prefix ?? "Candidate"}: ${app.candidateName}",
-                              style: TextStyle(fontSize: 13, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                              style: TextStyle(
+                                fontSize: 13,
+                                color:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? const Color(0xFF94A3B8)
+                                    : const Color(0xFF64748B),
+                              ),
                             ),
                           ],
                         ),
@@ -339,36 +420,98 @@ class ApplicationsListPage extends StatelessWidget {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      Icon(Icons.work_outline, size: 16, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-                      const SizedBox(width: 6),
-                      Text(
-                        app.jobName.isNotEmpty ? app.jobName : (l10n?.ats_no_job_linked ?? "No job linked"),
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B), fontWeight: FontWeight.w500),
+                      Icon(
+                        Icons.work_outline,
+                        size: 16,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF64748B),
                       ),
-                      const Spacer(),
-                      Icon(Icons.person_outline, size: 16, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          app.jobName.isNotEmpty
+                              ? app.jobName
+                              : (l10n?.ats_no_job_linked ?? "No job linked"),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Icon(
+                        Icons.person_outline,
+                        size: 16,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF64748B),
+                      ),
                       const SizedBox(width: 4),
-                      Text(
-                        app.userName.isNotEmpty ? app.userName : (l10n?.ats_unassigned ?? "Unassigned"),
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B), fontWeight: FontWeight.w500),
+                      Expanded(
+                        child: Text(
+                          app.userName.isNotEmpty
+                              ? app.userName
+                              : (l10n?.ats_unassigned ?? "Unassigned"),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.bookmark_border, size: 16, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
-                      const SizedBox(width: 6),
-                      Text(
-                        "${l10n?.ats_stage_prefix ?? "Stage"}: ${AtsLocalizations.getStage(context, app.stageName)}",
-                        style: TextStyle(fontSize: 12, color: Theme.of(context).brightness == Brightness.dark ? const Color(0xFF94A3B8) : const Color(0xFF64748B)),
+                      Icon(
+                        Icons.bookmark_border,
+                        size: 16,
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFF94A3B8)
+                            : const Color(0xFF64748B),
                       ),
-                      const Spacer(),
-                      if (app.availability != null)
-                        Text(
-                          "${l10n?.ats_avail_prefix ?? "Avail"}: ${DateFormat('dd MMM').format(app.availability!)}",
-                          style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          "${l10n?.ats_stage_prefix ?? "Stage"}: ${AtsLocalizations.getStage(context, app.stageName)}",
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color:
+                                Theme.of(context).brightness == Brightness.dark
+                                ? const Color(0xFF94A3B8)
+                                : const Color(0xFF64748B),
+                          ),
                         ),
+                      ),
+                      if (app.availability != null) ...[
+                        const SizedBox(width: 8),
+                        Flexible(
+                          child: Text(
+                            "${l10n?.ats_avail_prefix ?? "Avail"}: ${DateFormat('dd MMM').format(app.availability!)}",
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xFF64748B),
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ],
@@ -386,13 +529,23 @@ class ApplicationsListPage extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.folder_open_outlined, size: 64, color: Colors.grey.shade400),
+          Icon(
+            Icons.folder_open_outlined,
+            size: 64,
+            color: Colors.grey.shade400,
+          ),
           const SizedBox(height: 12),
           Text(
-            l10n != null 
-                ? l10n.ats_no_applications_in_stage(AtsLocalizations.getStage(context, tab))
+            l10n != null
+                ? l10n.ats_no_applications_in_stage(
+                    AtsLocalizations.getStage(context, tab),
+                  )
                 : "No applications in '$tab' stage",
-            style: TextStyle(color: Colors.grey.shade600, fontSize: 16, fontWeight: FontWeight.w500),
+            style: TextStyle(
+              color: Colors.grey.shade600,
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ],
       ),

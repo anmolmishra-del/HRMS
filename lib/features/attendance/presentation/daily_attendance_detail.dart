@@ -75,6 +75,8 @@ class DailyAttendanceDetailPage extends StatelessWidget {
       appBar: AppBar(
         title: Text(
           DateFormat('EEEE, dd MMM yyyy').format(checkInDate),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
         ),
         backgroundColor: Colors.transparent,
@@ -148,11 +150,22 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                   const Divider(color: Colors.white24, height: 1),
                   const SizedBox(height: 16),
                   Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _buildSummaryStat(l10n.overtime, "+${_formatDuration(overtimeHours, l10n)}", Colors.white),
-                      _buildSummaryStat(l10n.validated_overtime, _formatDuration(validatedOT, l10n), Colors.white),
-                      _buildSummaryStat(l10n.sessions_label, "${entries.length}", Colors.white),
+                      _buildSummaryStat(
+                        l10n.overtime,
+                        "+${_formatDuration(overtimeHours, l10n)}",
+                        Colors.white,
+                      ),
+                      _buildSummaryStat(
+                        l10n.validated_overtime,
+                        _formatDuration(validatedOT, l10n),
+                        Colors.white,
+                      ),
+                      _buildSummaryStat(
+                        l10n.sessions_label,
+                        "${entries.length}",
+                        Colors.white,
+                      ),
                     ],
                   ),
                 ],
@@ -197,8 +210,9 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                 final hasOutLoc = outLat != null && outLat != 0.0;
                 final isAutoCheckOut = entry['out_mode']?.toString() == 'auto_check_out';
 
-                return Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                return IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     // Timeline nodes and lines
                     Column(
@@ -213,10 +227,11 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                           ),
                         ),
                         if (index < entries.length - 1)
-                          Container(
-                            width: 2,
-                            height: 140, // Height matching details card height
-                            color: Colors.grey.withOpacity(0.3),
+                          Expanded(
+                            child: Container(
+                              width: 2,
+                              color: Colors.grey.withOpacity(0.3),
+                            ),
                           ),
                       ],
                     ),
@@ -247,37 +262,41 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Row(
-                                  children: [
-                                    Text(
-                                      "${l10n.session_label} #${index + 1}",
-                                      style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 14,
-                                        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
-                                      ),
-                                    ),
-                                    if (isAutoCheckOut) ...[
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                                        decoration: BoxDecoration(
-                                          color: Colors.amber.withValues(alpha: 0.16),
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.4)),
+                                Expanded(
+                                  child: Wrap(
+                                    crossAxisAlignment: WrapCrossAlignment.center,
+                                    spacing: 8,
+                                    runSpacing: 4,
+                                    children: [
+                                      Text(
+                                        "${l10n.session_label} #${index + 1}",
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                          fontSize: 14,
+                                          color: Theme.of(context).colorScheme.onSurface.withOpacity(0.4),
                                         ),
-                                        child: Text(
-                                          'Auto Check-Out',
-                                          style: TextStyle(
-                                            fontSize: 10,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.amber.shade900,
+                                      ),
+                                      if (isAutoCheckOut)
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                                          decoration: BoxDecoration(
+                                            color: Colors.amber.withValues(alpha: 0.16),
+                                            borderRadius: BorderRadius.circular(8),
+                                            border: Border.all(color: Colors.amber.shade700.withValues(alpha: 0.4)),
+                                          ),
+                                          child: Text(
+                                            'Auto Check-Out',
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.amber.shade900,
+                                            ),
                                           ),
                                         ),
-                                      ),
                                     ],
-                                  ],
+                                  ),
                                 ),
+                                const SizedBox(width: 8),
                                 Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                                   decoration: BoxDecoration(
@@ -286,6 +305,8 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                                   ),
                                   child: Text(
                                     _formatDuration(entryHours, l10n),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
                                       color: entryOut != null ? AppColors.successGreen : AppColors.orange,
                                       fontSize: 12,
@@ -326,6 +347,7 @@ class DailyAttendanceDetailPage extends StatelessWidget {
                       ),
                     ),
                   ],
+                  ),
                 );
               },
             ),
@@ -337,19 +359,35 @@ class DailyAttendanceDetailPage extends StatelessWidget {
   }
 
   Widget _buildSummaryStat(String label, String value, Color color) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          label,
-          style: TextStyle(color: color.withOpacity(0.7), fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.5),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          value,
-          style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold),
-        ),
-      ],
+    return Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: color.withOpacity(0.7),
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.5,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: color,
+              fontSize: 14,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -361,9 +399,13 @@ class DailyAttendanceDetailPage extends StatelessWidget {
           children: [
             Icon(icon, size: 14, color: color),
             const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontWeight: FontWeight.bold, letterSpacing: 0.5),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(fontSize: 10, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.5), fontWeight: FontWeight.bold, letterSpacing: 0.5),
+              ),
             ),
           ],
         ),

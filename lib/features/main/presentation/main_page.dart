@@ -36,13 +36,17 @@ class _MainPageState extends State<MainPage> {
     final result = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
-        backgroundColor: isDark ? Theme.of(context).colorScheme.surface : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        backgroundColor: isDark
+            ? Theme.of(context).colorScheme.surface
+            : Colors.white,
         title: Row(
           children: [
-            Icon(Icons.exit_to_app_rounded, color: Colors.orange.shade400, size: 28),
+            Icon(
+              Icons.exit_to_app_rounded,
+              color: Colors.orange.shade400,
+              size: 28,
+            ),
             const SizedBox(width: 12),
             const Text(
               "Exit App",
@@ -62,7 +66,10 @@ class _MainPageState extends State<MainPage> {
               foregroundColor: isDark ? Colors.white70 : Colors.grey.shade600,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             ),
-            child: const Text("Cancel", style: TextStyle(fontWeight: FontWeight.w600)),
+            child: const Text(
+              "Cancel",
+              style: TextStyle(fontWeight: FontWeight.w600),
+            ),
           ),
           ElevatedButton(
             onPressed: () => Navigator.of(context).pop(true),
@@ -75,7 +82,10 @@ class _MainPageState extends State<MainPage> {
                 borderRadius: BorderRadius.circular(14),
               ),
             ),
-            child: const Text("Exit", style: TextStyle(fontWeight: FontWeight.bold)),
+            child: const Text(
+              "Exit",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),
@@ -119,9 +129,18 @@ class _MainPageState extends State<MainPage> {
 
               extendBody: true,
               bottomNavigationBar: SafeArea(
+                left: false,
+                right: false,
                 child: Container(
-                  margin: const EdgeInsets.only(left: 20, right: 20, bottom: 16),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                  margin: const EdgeInsets.only(
+                    left: 20,
+                    right: 20,
+                    bottom: 16,
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: Theme.of(context).colorScheme.surface,
                     borderRadius: BorderRadius.circular(32),
@@ -136,10 +155,38 @@ class _MainPageState extends State<MainPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     children: [
-                      _buildNavItem(context, state, 0, Icons.home_outlined, Icons.home, l10n.home),
-                      _buildNavItem(context, state, 1, Icons.payment_outlined, Icons.payment, l10n.my_pay),
-                      _buildNavItem(context, state, 2, Icons.chat_bubble_outline, Icons.chat_bubble, l10n.chat),
-                      _buildNavItem(context, state, 3, Icons.person_outline, Icons.person, l10n.profile),
+                      _buildNavItem(
+                        context,
+                        state,
+                        0,
+                        Icons.home_outlined,
+                        Icons.home,
+                        l10n.home,
+                      ),
+                      _buildNavItem(
+                        context,
+                        state,
+                        1,
+                        Icons.payment_outlined,
+                        Icons.payment,
+                        l10n.my_pay,
+                      ),
+                      _buildNavItem(
+                        context,
+                        state,
+                        2,
+                        Icons.chat_bubble_outline,
+                        Icons.chat_bubble,
+                        l10n.chat,
+                      ),
+                      _buildNavItem(
+                        context,
+                        state,
+                        3,
+                        Icons.person_outline,
+                        Icons.person,
+                        l10n.profile,
+                      ),
                     ],
                   ),
                 ),
@@ -151,7 +198,14 @@ class _MainPageState extends State<MainPage> {
     );
   }
 
-  Widget _buildNavItem(BuildContext context, MainState state, int index, IconData icon, IconData activeIcon, String label) {
+  Widget _buildNavItem(
+    BuildContext context,
+    MainState state,
+    int index,
+    IconData icon,
+    IconData activeIcon,
+    String label,
+  ) {
     final isSelected = state.selectedIndex == index;
     return GestureDetector(
       onTap: () => context.read<MainCubit>().changeTab(index),
@@ -161,7 +215,9 @@ class _MainPageState extends State<MainPage> {
         curve: Curves.easeOutQuint,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.brightBlue.withOpacity(0.12) : Colors.transparent,
+          color: isSelected
+              ? AppColors.brightBlue.withOpacity(0.12)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(24),
         ),
         child: Row(
@@ -182,7 +238,7 @@ class _MainPageState extends State<MainPage> {
                   fontSize: 14,
                 ),
               ),
-            ]
+            ],
           ],
         ),
       ),
