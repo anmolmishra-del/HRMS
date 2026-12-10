@@ -129,6 +129,8 @@ class _MainPageState extends State<MainPage> {
 
               extendBody: true,
               bottomNavigationBar: SafeArea(
+                left: false,
+                right: false,
                 child: Container(
                   margin: const EdgeInsets.only(
                     left: 20,

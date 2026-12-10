@@ -88,6 +88,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
 
           SafeArea(
+            left: false,
+            right: false,
             child: ResponsiveUtil.buildConstrained(
               context,
               Column(

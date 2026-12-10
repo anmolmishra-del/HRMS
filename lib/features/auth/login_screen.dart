@@ -137,6 +137,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     SliverToBoxAdapter(
                       child: SafeArea(
                         bottom: false,
+                        left: false,
+                        right: false,
                         child: Padding(
                           padding: const EdgeInsets.only(
                             left: 24.0,

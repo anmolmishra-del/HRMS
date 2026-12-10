@@ -96,6 +96,8 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
                   Expanded(
                     child: SafeArea(
                       top: false,
+                      left: false,
+                      right: false,
                       child: ResponsiveUtil.buildConstrained(
                         context,
                         TabBarView(
@@ -140,6 +142,8 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
       ),
       child: SafeArea(
         bottom: false,
+        left: false,
+        right: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             ResponsiveUtil.horizontalPadding(context),

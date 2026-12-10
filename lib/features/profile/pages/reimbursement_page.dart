@@ -65,6 +65,8 @@ class _ReimbursementView extends StatelessWidget {
 
                   return SafeArea(
                     top: false,
+                    left: false,
+                    right: false,
                     child: ResponsiveUtil.buildConstrained(
                       context,
                       RefreshIndicator(
@@ -165,6 +167,8 @@ class _ReimbursementView extends StatelessWidget {
       ),
       child: SafeArea(
         bottom: false,
+        left: false,
+        right: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(pad, 10, pad, 20),
           child: Row(

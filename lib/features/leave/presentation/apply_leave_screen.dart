@@ -237,6 +237,8 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
               ),
               child: SafeArea(
                 bottom: false,
+                left: false,
+                right: false,
                 child: Padding(
                   padding: EdgeInsets.fromLTRB(
                     ResponsiveUtil.horizontalPadding(context),
@@ -270,6 +272,8 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
           builder: (context, state) {
             return SafeArea(
               top: false,
+              left: false,
+              right: false,
               child: Form(
                 key: _formKey,
                 child: ResponsiveUtil.buildConstrained(

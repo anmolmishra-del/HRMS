@@ -64,6 +64,8 @@ class ProfileFullDetailsPage extends StatelessWidget {
               final employee = state.employee!;
               return SafeArea(
                 top: false,
+                left: false,
+                right: false,
                 child: ResponsiveUtil.buildConstrained(
                   context,
                   SingleChildScrollView(

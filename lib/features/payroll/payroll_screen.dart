@@ -267,6 +267,8 @@ class _PayrollScreenState extends State<PayrollScreen> {
           backgroundColor: isDarkMode ? Colors.grey[900] : Colors.grey[50],
           body: SafeArea(
             top: false,
+            left: false,
+            right: false,
             child: ResponsiveUtil.buildConstrained(
               context,
               RefreshIndicator(

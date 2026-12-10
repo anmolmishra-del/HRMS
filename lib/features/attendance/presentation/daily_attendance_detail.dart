@@ -89,6 +89,8 @@ class DailyAttendanceDetailPage extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
+        left: false,
+        right: false,
         child: ResponsiveUtil.buildConstrained(
           context,
           SingleChildScrollView(

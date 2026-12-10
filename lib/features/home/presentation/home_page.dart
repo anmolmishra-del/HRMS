@@ -338,6 +338,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         body: SafeArea(
           top: false,
           bottom: false,
+          left: false,
+          right: false,
           child: RefreshIndicator(
             onRefresh: _handleRefresh,
             color: AppColors.brightBlue, // Matching the header color

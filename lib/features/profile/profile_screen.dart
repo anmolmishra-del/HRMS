@@ -61,6 +61,8 @@ class ProfileScreen extends StatelessWidget {
 
           return SafeArea(
             top: false,
+            left: false,
+            right: false,
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(

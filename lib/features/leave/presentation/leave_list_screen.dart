@@ -62,6 +62,8 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
                   Expanded(
                     child: SafeArea(
                       top: false,
+                      left: false,
+                      right: false,
                       child: RefreshIndicator(
                         onRefresh: () => context.read<LeaveCubit>().fetchLeavesAndTypes(),
                         color: AppColors.indigo,
@@ -243,6 +245,8 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
       ),
       child: SafeArea(
         bottom: false,
+        left: false,
+        right: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             ResponsiveUtil.horizontalPadding(context),

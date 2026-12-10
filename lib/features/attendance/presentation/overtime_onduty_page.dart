@@ -99,6 +99,8 @@ class _OvertimeOnDutyPageState extends State<OvertimeOnDutyPage>
                   Expanded(
                     child: SafeArea(
                       top: false,
+                      left: false,
+                      right: false,
                       child: ResponsiveUtil.buildConstrained(
                         context,
                         TabBarView(
@@ -145,6 +147,8 @@ class _OvertimeOnDutyPageState extends State<OvertimeOnDutyPage>
       ),
       child: SafeArea(
         bottom: false,
+        left: false,
+        right: false,
         child: Padding(
           padding: EdgeInsets.fromLTRB(
             ResponsiveUtil.horizontalPadding(context),

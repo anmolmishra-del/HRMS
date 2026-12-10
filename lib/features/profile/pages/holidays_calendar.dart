@@ -118,6 +118,8 @@ class _HolidayCalendarViewState extends State<_HolidayCalendarView> {
 
                   return SafeArea(
                     top: false,
+                    left: false,
+                    right: false,
                     child: ResponsiveUtil.buildConstrained(
                       context,
                       SingleChildScrollView(

@@ -47,6 +47,8 @@ class JobDetailsPage extends StatelessWidget {
                 Expanded(
                   child: SafeArea(
                     top: false,
+                    left: false,
+                    right: false,
                     child: TabBarView(
                       children: [
                         _ProfileTab(employee: employee),

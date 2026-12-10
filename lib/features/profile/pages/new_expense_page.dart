@@ -107,6 +107,8 @@ class _NewExpensePageState extends State<NewExpensePage> {
           Expanded(
             child: SafeArea(
               top: false,
+              left: false,
+              right: false,
               child: ResponsiveUtil.buildConstrained(
                 context,
                 SingleChildScrollView(
