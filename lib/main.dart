@@ -57,7 +57,7 @@ class MyApp extends StatelessWidget {
         BlocProvider(create: (context) => LoginCubit()),
         BlocProvider(create: (context) => LocaleCubit()),
         BlocProvider(create: (context) => LeaveCubit()),
-        BlocProvider(create: (context) => NotificationCubit()..fetchNotifications()),
+        BlocProvider(create: (context) => NotificationCubit()),
         BlocProvider(create: (context) => ProfileCubit()..fetchProfile()),
         BlocProvider(create: (context) => ThemeCubit()..loadTheme()),
         BlocProvider(create: (context) => EventCubit()),

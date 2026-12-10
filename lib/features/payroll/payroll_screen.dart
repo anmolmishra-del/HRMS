@@ -10,6 +10,7 @@ import 'package:flutter_app/features/payroll/payslip_current_month.dart';
 import 'package:flutter_app/features/payroll/Salary_breakdown.dart';
 import 'package:flutter_app/features/profile/cubit/profile_cubit.dart';
 import 'package:flutter_app/routes.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/core/utils/shared_pref.dart';
 import 'package:flutter_app/network/payroll_api_service.dart';
 import 'package:flutter_app/features/payroll/models/payslip_model.dart';
@@ -265,16 +266,22 @@ class _PayrollScreenState extends State<PayrollScreen> {
           ),
           backgroundColor: isDarkMode ? Colors.grey[900] : Colors.grey[50],
           body: SafeArea(
-            left: false,
-            right: false,
-            child: RefreshIndicator(
-              onRefresh: () async {
-                await _loadDynamicData();
-              },
-              child: SingleChildScrollView(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
-                child: Column(
+            top: false,
+            child: ResponsiveUtil.buildConstrained(
+              context,
+              RefreshIndicator(
+                onRefresh: () async {
+                  await _loadDynamicData();
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    ResponsiveUtil.horizontalPadding(context),
+                    0,
+                    ResponsiveUtil.horizontalPadding(context),
+                    20,
+                  ),
+                  child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Premium Custom Header
@@ -458,6 +465,7 @@ class _PayrollScreenState extends State<PayrollScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ),
         );

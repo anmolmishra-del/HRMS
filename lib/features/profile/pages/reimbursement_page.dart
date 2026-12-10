@@ -63,16 +63,20 @@ class _ReimbursementView extends StatelessWidget {
                     }
                   }
 
-                  return RefreshIndicator(
-                    color: AppColors.primaryPurple,
-                    onRefresh: () => context.read<ExpenseCubit>().fetchExpenses(),
-                    child: SingleChildScrollView(
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: const EdgeInsets.all(20),
-                      child: Column(
-                        children: [
-                          /// Claim Amount Card
-                          _buildClaimCard(context, totalAmount, pendingAmount, rejectedAmount),
+                  return SafeArea(
+                    top: false,
+                    child: ResponsiveUtil.buildConstrained(
+                      context,
+                      RefreshIndicator(
+                        color: AppColors.primaryPurple,
+                        onRefresh: () => context.read<ExpenseCubit>().fetchExpenses(),
+                        child: SingleChildScrollView(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.all(ResponsiveUtil.horizontalPadding(context)),
+                          child: Column(
+                            children: [
+                              /// Claim Amount Card
+                              _buildClaimCard(context, totalAmount, pendingAmount, rejectedAmount),
 
                           const SizedBox(height: 24),
 
@@ -114,6 +118,8 @@ class _ReimbursementView extends StatelessWidget {
                         ],
                       ),
                     ),
+                  ),
+                  ),
                   );
                 }
                 return const SizedBox.shrink();
@@ -144,13 +150,8 @@ class _ReimbursementView extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    final pad = ResponsiveUtil.horizontalPadding(context);
     return Container(
-      padding: EdgeInsets.fromLTRB(
-        20,
-        ResponsiveUtil.safeTopPadding(context),
-        20,
-        24,
-      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.indigo, AppColors.brightBlue],
@@ -162,21 +163,29 @@ class _ReimbursementView extends StatelessWidget {
           bottomRight: Radius.circular(30),
         ),
       ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(pad, 10, pad, 20),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+              ),
+              Expanded(
+                child: Text(
+                  l10n.reimbursement,
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 48),
+            ],
           ),
-          Expanded(
-            child: Text(
-              l10n.reimbursement,
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          const SizedBox(width: 48),
-        ],
+        ),
       ),
     );
   }

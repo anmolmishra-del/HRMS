@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/l10n/app_localizations.dart';
 import 'package:intl/intl.dart';
 
@@ -88,8 +89,13 @@ class DailyAttendanceDetailPage extends StatelessWidget {
       ),
       body: SafeArea(
         top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        child: ResponsiveUtil.buildConstrained(
+          context,
+          SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: ResponsiveUtil.horizontalPadding(context),
+              vertical: 16,
+            ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -353,6 +359,7 @@ class DailyAttendanceDetailPage extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
       ),
     );

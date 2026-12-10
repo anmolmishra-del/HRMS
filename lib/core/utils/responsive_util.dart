@@ -33,7 +33,9 @@ class ResponsiveUtil {
   }
 
   static double safeTopPadding(BuildContext context, {double spacing = 16.0}) {
-    return MediaQuery.of(context).padding.top + spacing;
+    final mq = MediaQuery.of(context);
+    final top = mq.padding.top > mq.viewPadding.top ? mq.padding.top : mq.viewPadding.top;
+    return top + spacing;
   }
 
   static int getCrossAxisCount(
@@ -46,14 +48,17 @@ class ResponsiveUtil {
     return isTablet(context) ? tablet : mobile;
   }
 
-  /// Wraps a widget in a constrained box centered on unfolded/tablet screens.
+  /// Wraps a widget so it fills foldables/Duo cleanly and only caps max width on large tablets/desktops (>= 960dp).
   static Widget buildConstrained(BuildContext context, Widget child, {double? maxWidth}) {
-    if (!isTablet(context)) return child;
+    final width = MediaQuery.of(context).size.width;
+    if (width < 960.0) {
+      return SizedBox(width: double.infinity, child: child);
+    }
 
     return Center(
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: maxWidth ?? maxContentWidth),
-        child: child,
+        constraints: BoxConstraints(maxWidth: maxWidth ?? maxProfileContentWidth),
+        child: SizedBox(width: double.infinity, child: child),
       ),
     );
   }

@@ -1874,4 +1874,358 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get help_desk => 'हेल्प डेस्क';
+
+  @override
+  String get att_req_status_approved => 'स्वीकृत';
+
+  @override
+  String get att_req_status_rejected => 'अस्वीकृत';
+
+  @override
+  String get att_req_status_pending => 'लंबित';
+
+  @override
+  String get att_req_status_canceled => 'रद्द';
+
+  @override
+  String get att_req_status_draft => 'ड्राफ्ट';
+
+  @override
+  String get att_req_already_applied => 'पहले से आवेदन किया गया';
+
+  @override
+  String get att_req_reason_required => 'कारण आवश्यक है';
+
+  @override
+  String get att_req_checking => 'जांच हो रही है...';
+
+  @override
+  String att_req_approver_prefix(Object name) {
+    return 'अनुमोदक: $name';
+  }
+
+  @override
+  String att_req_rejected_prefix(Object reason) {
+    return 'अस्वीकृत: $reason';
+  }
+
+  @override
+  String get att_req_check_in => 'चेक इन';
+
+  @override
+  String get att_req_check_out => 'चेक आउट';
+
+  @override
+  String get att_req_ot_onduty_title => 'ओवरटाइम और ऑन-ड्यूटी';
+
+  @override
+  String get att_req_tab_overtime => 'ओवरटाइम (OT)';
+
+  @override
+  String get att_req_tab_onduty => 'ऑन-ड्यूटी';
+
+  @override
+  String get att_req_ot_summary => 'ओवरटाइम सारांश';
+
+  @override
+  String get att_req_ot_eligible => 'OT के लिए पात्र';
+
+  @override
+  String get att_req_not_eligible => 'पात्र नहीं';
+
+  @override
+  String att_req_worked_hrs_label(Object hours) {
+    return 'कार्य समय: $hours घंटे';
+  }
+
+  @override
+  String att_req_ot_threshold_label(Object hours) {
+    return 'OT सीमा: $hours घंटे';
+  }
+
+  @override
+  String get att_req_ot_calculating =>
+      'शिफ्ट और ओवरटाइम पात्रता की गणना हो रही है...';
+
+  @override
+  String att_req_ot_eligible_desc(Object ot, Object shift) {
+    return '$ot घंटे ओवरटाइम के लिए पात्र ($shift शिफ्ट के अतिरिक्त)।';
+  }
+
+  @override
+  String get att_req_ot_no_attendance =>
+      'इस तिथि के लिए कोई उपस्थिति दर्ज नहीं है।';
+
+  @override
+  String att_req_ot_need_more(Object minOt, Object remaining) {
+    return 'पात्र होने के लिए $remaining और घंटे आवश्यक हैं (न्यूनतम ${minOt}h अतिरिक्त)।';
+  }
+
+  @override
+  String get att_req_worked_hours => 'कार्य के घंटे';
+
+  @override
+  String get att_req_shift_hours => 'शिफ्ट घंटे';
+
+  @override
+  String get att_req_min_ot_hours => 'न्यूनतम OT घंटे';
+
+  @override
+  String get att_req_eligible_ot => 'पात्र OT';
+
+  @override
+  String get att_req_apply_ot_title =>
+      'ओवरटाइम के लिए आवेदन करें (अतिरिक्त घंटे)';
+
+  @override
+  String get att_req_attendance_date => 'उपस्थिति तिथि';
+
+  @override
+  String att_req_ot_dup_msg(Object date, Object status) {
+    return '$date के लिए ओवरटाइम पहले ही आवेदन किया जा चुका है (स्थिति: $status)।';
+  }
+
+  @override
+  String att_req_ot_not_eligible_msg(Object minOt, Object shift) {
+    return 'पात्र नहीं: $shift शिफ्ट के बाद न्यूनतम $minOt अतिरिक्त घंटे आवश्यक हैं।';
+  }
+
+  @override
+  String get att_req_ot_reason_hint => 'ओवरटाइम कार्य विवरण / कारण';
+
+  @override
+  String get att_req_submit_ot => 'ओवरटाइम अनुरोध सबमिट करें';
+
+  @override
+  String get att_req_my_ot_requests => 'मेरे ओवरटाइम अनुरोध';
+
+  @override
+  String get att_req_no_ot_requests =>
+      'अभी तक कोई ओवरटाइम अनुरोध सबमिट नहीं किया गया है।';
+
+  @override
+  String get att_req_ot_hours => 'OT घंटे';
+
+  @override
+  String get att_req_worked => 'कार्य किया';
+
+  @override
+  String get att_req_ot_limit => 'OT सीमा';
+
+  @override
+  String att_req_shift_min_ot(Object minOt, Object shift) {
+    return 'शिफ्ट ${shift}h • न्यूनतम OT ${minOt}h';
+  }
+
+  @override
+  String att_req_in_prefix(Object time) {
+    return 'इन: $time';
+  }
+
+  @override
+  String att_req_out_prefix(Object time) {
+    return 'आउट: $time';
+  }
+
+  @override
+  String get att_req_apply_onduty_title => 'ऑन-ड्यूटी के लिए आवेदन करें';
+
+  @override
+  String get att_req_start_date => 'प्रारंभ तिथि';
+
+  @override
+  String get att_req_end_date => 'समाप्ति तिथि';
+
+  @override
+  String get att_req_start_time => 'प्रारंभ समय';
+
+  @override
+  String get att_req_end_time => 'समाप्ति समय';
+
+  @override
+  String get att_req_onduty_invalid_range =>
+      'समाप्ति तिथि/समय प्रारंभ तिथि/समय के बाद होना चाहिए।';
+
+  @override
+  String att_req_onduty_overlap_msg(Object id, Object status) {
+    return 'ओवरलैपिंग ऑन-ड्यूटी अनुरोध $id पहले से मौजूद है ($status)।';
+  }
+
+  @override
+  String get att_req_onduty_reason_hint =>
+      'ऑन-ड्यूटी उद्देश्य / क्लाइंट / स्थान';
+
+  @override
+  String get att_req_submit_onduty => 'ऑन-ड्यूटी अनुरोध सबमिट करें';
+
+  @override
+  String get att_req_my_onduty_requests => 'मेरे ऑन-ड्यूटी अनुरोध';
+
+  @override
+  String get att_req_no_onduty_requests =>
+      'अभी तक कोई ऑन-ड्यूटी अनुरोध सबमिट नहीं किया गया है।';
+
+  @override
+  String att_req_onduty_label(Object id) {
+    return 'ऑन-ड्यूटी $id';
+  }
+
+  @override
+  String get att_req_grace_reg_title => 'ग्रेस और नियमितीकरण';
+
+  @override
+  String get att_req_tab_grace => 'ग्रेस अनुरोध';
+
+  @override
+  String get att_req_tab_reg => 'नियमितीकरण';
+
+  @override
+  String get att_req_grace_details => 'ग्रेस विवरण';
+
+  @override
+  String get att_req_eligible => 'पात्र';
+
+  @override
+  String get att_req_expected_in => 'अपेक्षित इन';
+
+  @override
+  String get att_req_expected_out => 'अपेक्षित आउट';
+
+  @override
+  String get att_req_actual_in => 'वास्तविक इन';
+
+  @override
+  String get att_req_actual_out => 'वास्तविक आउट';
+
+  @override
+  String get att_req_late_duration => 'देरी की अवधि';
+
+  @override
+  String get att_req_early_out_duration => 'जल्दी जाने की अवधि';
+
+  @override
+  String get att_req_grace_period => 'ग्रेस अवधि';
+
+  @override
+  String get att_req_apply_grace_title => 'ग्रेस अनुरोध आवेदन करें';
+
+  @override
+  String get att_req_late_in => 'देरी से आना';
+
+  @override
+  String get att_req_early_out => 'जल्दी जाना';
+
+  @override
+  String att_req_grace_dup_msg(Object date, Object status, Object type) {
+    return '$date के लिए $type अनुरोध पहले से मौजूद है (स्थिति: $status)।';
+  }
+
+  @override
+  String att_req_grace_unable_verify(Object date) {
+    return '$date के लिए ग्रेस पात्रता सत्यापित करने में असमर्थ।';
+  }
+
+  @override
+  String att_req_grace_late_not_eligible(Object grace, Object mins) {
+    return 'देरी के मिनट (${mins}m) लागू ग्रेस अवधि (${grace}m) से अधिक नहीं हैं।';
+  }
+
+  @override
+  String att_req_grace_early_not_eligible(Object grace, Object mins) {
+    return 'जल्दी जाने के मिनट (${mins}m) लागू ग्रेस अवधि (${grace}m) से अधिक नहीं हैं।';
+  }
+
+  @override
+  String get att_req_grace_reason_hint => 'ग्रेस अनुरोध का कारण';
+
+  @override
+  String get att_req_checking_eligibility => 'पात्रता जांच हो रही है...';
+
+  @override
+  String get att_req_submit_grace => 'ग्रेस अनुरोध सबमिट करें';
+
+  @override
+  String get att_req_my_grace_requests => 'मेरे ग्रेस अनुरोध';
+
+  @override
+  String get att_req_no_grace_requests =>
+      'अभी तक कोई ग्रेस अनुरोध सबमिट नहीं किया गया है।';
+
+  @override
+  String get att_req_apply_reg_title => 'उपस्थिति नियमितीकरण आवेदन करें';
+
+  @override
+  String get att_req_half_day => 'आधा दिन';
+
+  @override
+  String get att_req_half_day_sub => 'केवल पहला या दूसरा भाग नियमित करें';
+
+  @override
+  String get att_req_first_half => 'पहला भाग';
+
+  @override
+  String get att_req_second_half => 'दूसरा भाग';
+
+  @override
+  String get att_req_full_day => 'पूरा दिन';
+
+  @override
+  String get att_req_reg_invalid_time =>
+      'चेक-आउट समय चेक-इन समय के बाद होना चाहिए।';
+
+  @override
+  String att_req_reg_dup_msg(Object date, Object scope, Object status) {
+    return '$date के लिए $scope नियमितीकरण अनुरोध पहले से मौजूद है (स्थिति: $status)।';
+  }
+
+  @override
+  String get att_req_reg_reason_hint => 'छूटे/गलत पंच का कारण';
+
+  @override
+  String get att_req_submit_reg => 'नियमितीकरण सबमिट करें';
+
+  @override
+  String get att_req_my_reg_requests => 'मेरे नियमितीकरण अनुरोध';
+
+  @override
+  String get att_req_no_reg_requests =>
+      'अभी तक कोई नियमितीकरण अनुरोध सबमिट नहीं किया गया है।';
+
+  @override
+  String get home_search_hint => 'खोजें..';
+
+  @override
+  String home_avg_per_day(Object hours) {
+    return 'औसत ${hours}h / दिन';
+  }
+
+  @override
+  String get home_attendance_calendar_link => 'उपस्थिति कैलेंडर →';
+
+  @override
+  String get home_action_apply_track => 'आवेदन और ट्रैक';
+
+  @override
+  String get home_action_attendance => 'उपस्थिति';
+
+  @override
+  String get home_action_daily_monthly => 'दैनिक / मासिक';
+
+  @override
+  String get home_action_grace_reg => 'ग्रेस और नियमित.';
+
+  @override
+  String get home_action_late_early => 'देरी / जल्दी जाना';
+
+  @override
+  String get home_action_ot_onduty => 'OT और ऑन-ड्यूटी';
+
+  @override
+  String get home_action_extra_hours => 'अतिरिक्त घंटे';
+
+  @override
+  String get home_action_holidays => 'अवकाश';
+
+  @override
+  String get home_action_hr_assistant => 'HR सहायक';
 }

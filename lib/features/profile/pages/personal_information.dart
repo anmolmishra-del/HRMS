@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter_app/core/constants/app_colors.dart';
+import 'package:flutter_app/core/utils/responsive_util.dart';
 import 'package:flutter_app/features/profile/models/employee_model.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_app/features/profile/cubit/profile_cubit.dart';
@@ -61,9 +62,13 @@ class ProfileFullDetailsPage extends StatelessWidget {
               return Center(child: Text("Error: ${state.errorMessage}"));
             } else if (state.status == ProfileStatus.success && state.employee != null) {
               final employee = state.employee!;
-              return SingleChildScrollView(
-                padding: const EdgeInsets.only(bottom: 40),
-                child: Column(
+              return SafeArea(
+                top: false,
+                child: ResponsiveUtil.buildConstrained(
+                  context,
+                  SingleChildScrollView(
+                    padding: const EdgeInsets.only(bottom: 40),
+                    child: Column(
                   children: [
                     _buildHeader(context, employee, l10n),
                     _buildSectionTitle(context, l10n.personal_information),
@@ -135,6 +140,8 @@ class ProfileFullDetailsPage extends StatelessWidget {
                     const SizedBox(height: 40),
                   ],
                 ),
+              ),
+              ),
               );
             }
             return const SizedBox();

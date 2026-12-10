@@ -230,12 +230,6 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
 
   Widget _buildHeader(BuildContext context, AppLocalizations l10n) {
     return Container(
-      padding: EdgeInsets.fromLTRB(
-        ResponsiveUtil.horizontalPadding(context),
-        MediaQuery.of(context).padding.top + 8,
-        ResponsiveUtil.horizontalPadding(context),
-        18,
-      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [Color(0xFF1E1B4B), AppColors.indigo, AppColors.brightBlue],
@@ -247,24 +241,37 @@ class _LeaveListScreenState extends State<LeaveListScreen> {
           bottomRight: Radius.circular(28),
         ),
       ),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            ResponsiveUtil.horizontalPadding(context),
+            8,
+            ResponsiveUtil.horizontalPadding(context),
+            18,
           ),
-          Expanded(
-            child: Text(
-              l10n.my_time_off,
-              style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
+          child: Row(
+            children: [
+              IconButton(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.arrow_back_ios, color: Colors.white, size: 20),
+              ),
+              Expanded(
+                child: Text(
+                  l10n.my_time_off,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              IconButton(
+                icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
+                onPressed: () => context.read<LeaveCubit>().fetchLeavesAndTypes(),
+              ),
+            ],
           ),
-          IconButton(
-            icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 22),
-            onPressed: () => context.read<LeaveCubit>().fetchLeavesAndTypes(),
-          ),
-        ],
+        ),
       ),
     );
   }

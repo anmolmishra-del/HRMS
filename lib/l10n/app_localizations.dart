@@ -3701,6 +3701,618 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Help Desk'**
   String get help_desk;
+
+  /// No description provided for @att_req_status_approved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get att_req_status_approved;
+
+  /// No description provided for @att_req_status_rejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get att_req_status_rejected;
+
+  /// No description provided for @att_req_status_pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get att_req_status_pending;
+
+  /// No description provided for @att_req_status_canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get att_req_status_canceled;
+
+  /// No description provided for @att_req_status_draft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get att_req_status_draft;
+
+  /// No description provided for @att_req_already_applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Already Applied'**
+  String get att_req_already_applied;
+
+  /// No description provided for @att_req_reason_required.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason is required'**
+  String get att_req_reason_required;
+
+  /// No description provided for @att_req_checking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking...'**
+  String get att_req_checking;
+
+  /// No description provided for @att_req_approver_prefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Approver: {name}'**
+  String att_req_approver_prefix(Object name);
+
+  /// No description provided for @att_req_rejected_prefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected: {reason}'**
+  String att_req_rejected_prefix(Object reason);
+
+  /// No description provided for @att_req_check_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Check In'**
+  String get att_req_check_in;
+
+  /// No description provided for @att_req_check_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Out'**
+  String get att_req_check_out;
+
+  /// No description provided for @att_req_ot_onduty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime & On-Duty'**
+  String get att_req_ot_onduty_title;
+
+  /// No description provided for @att_req_tab_overtime.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime (OT)'**
+  String get att_req_tab_overtime;
+
+  /// No description provided for @att_req_tab_onduty.
+  ///
+  /// In en, this message translates to:
+  /// **'On-Duty'**
+  String get att_req_tab_onduty;
+
+  /// No description provided for @att_req_ot_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime Summary'**
+  String get att_req_ot_summary;
+
+  /// No description provided for @att_req_ot_eligible.
+  ///
+  /// In en, this message translates to:
+  /// **'OT Eligible'**
+  String get att_req_ot_eligible;
+
+  /// No description provided for @att_req_not_eligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Eligible'**
+  String get att_req_not_eligible;
+
+  /// No description provided for @att_req_worked_hrs_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked: {hours} hrs'**
+  String att_req_worked_hrs_label(Object hours);
+
+  /// No description provided for @att_req_ot_threshold_label.
+  ///
+  /// In en, this message translates to:
+  /// **'OT Threshold: {hours} hrs'**
+  String att_req_ot_threshold_label(Object hours);
+
+  /// No description provided for @att_req_ot_calculating.
+  ///
+  /// In en, this message translates to:
+  /// **'Calculating shift and overtime eligibility...'**
+  String get att_req_ot_calculating;
+
+  /// No description provided for @att_req_ot_eligible_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible for {ot} hrs overtime (beyond {shift} shift).'**
+  String att_req_ot_eligible_desc(Object ot, Object shift);
+
+  /// No description provided for @att_req_ot_no_attendance.
+  ///
+  /// In en, this message translates to:
+  /// **'No attendance recorded for this date.'**
+  String get att_req_ot_no_attendance;
+
+  /// No description provided for @att_req_ot_need_more.
+  ///
+  /// In en, this message translates to:
+  /// **'Need {remaining} more hrs to qualify (min {minOt}h extra).'**
+  String att_req_ot_need_more(Object minOt, Object remaining);
+
+  /// No description provided for @att_req_worked_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked Hours'**
+  String get att_req_worked_hours;
+
+  /// No description provided for @att_req_shift_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift Hours'**
+  String get att_req_shift_hours;
+
+  /// No description provided for @att_req_min_ot_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Min OT Hours'**
+  String get att_req_min_ot_hours;
+
+  /// No description provided for @att_req_eligible_ot.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible OT'**
+  String get att_req_eligible_ot;
+
+  /// No description provided for @att_req_apply_ot_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for Overtime (Extra Hours)'**
+  String get att_req_apply_ot_title;
+
+  /// No description provided for @att_req_attendance_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance Date'**
+  String get att_req_attendance_date;
+
+  /// No description provided for @att_req_ot_dup_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime already applied for {date} (Status: {status}).'**
+  String att_req_ot_dup_msg(Object date, Object status);
+
+  /// No description provided for @att_req_ot_not_eligible_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'Not eligible: minimum {minOt} extra hours beyond {shift} shift required.'**
+  String att_req_ot_not_eligible_msg(Object minOt, Object shift);
+
+  /// No description provided for @att_req_ot_reason_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Overtime work details / reason'**
+  String get att_req_ot_reason_hint;
+
+  /// No description provided for @att_req_submit_ot.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Overtime Request'**
+  String get att_req_submit_ot;
+
+  /// No description provided for @att_req_my_ot_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'My Overtime Requests'**
+  String get att_req_my_ot_requests;
+
+  /// No description provided for @att_req_no_ot_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'No overtime requests submitted yet.'**
+  String get att_req_no_ot_requests;
+
+  /// No description provided for @att_req_ot_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'OT Hours'**
+  String get att_req_ot_hours;
+
+  /// No description provided for @att_req_worked.
+  ///
+  /// In en, this message translates to:
+  /// **'Worked'**
+  String get att_req_worked;
+
+  /// No description provided for @att_req_ot_limit.
+  ///
+  /// In en, this message translates to:
+  /// **'OT Limit'**
+  String get att_req_ot_limit;
+
+  /// No description provided for @att_req_shift_min_ot.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift {shift}h • Min OT {minOt}h'**
+  String att_req_shift_min_ot(Object minOt, Object shift);
+
+  /// No description provided for @att_req_in_prefix.
+  ///
+  /// In en, this message translates to:
+  /// **'In: {time}'**
+  String att_req_in_prefix(Object time);
+
+  /// No description provided for @att_req_out_prefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Out: {time}'**
+  String att_req_out_prefix(Object time);
+
+  /// No description provided for @att_req_apply_onduty_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply for On-Duty'**
+  String get att_req_apply_onduty_title;
+
+  /// No description provided for @att_req_start_date.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get att_req_start_date;
+
+  /// No description provided for @att_req_end_date.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date'**
+  String get att_req_end_date;
+
+  /// No description provided for @att_req_start_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Time'**
+  String get att_req_start_time;
+
+  /// No description provided for @att_req_end_time.
+  ///
+  /// In en, this message translates to:
+  /// **'End Time'**
+  String get att_req_end_time;
+
+  /// No description provided for @att_req_onduty_invalid_range.
+  ///
+  /// In en, this message translates to:
+  /// **'End date/time must be after start date/time.'**
+  String get att_req_onduty_invalid_range;
+
+  /// No description provided for @att_req_onduty_overlap_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'Overlapping On-Duty request {id} already exists ({status}).'**
+  String att_req_onduty_overlap_msg(Object id, Object status);
+
+  /// No description provided for @att_req_onduty_reason_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'On-Duty purpose / client / location'**
+  String get att_req_onduty_reason_hint;
+
+  /// No description provided for @att_req_submit_onduty.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit On-Duty Request'**
+  String get att_req_submit_onduty;
+
+  /// No description provided for @att_req_my_onduty_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'My On-Duty Requests'**
+  String get att_req_my_onduty_requests;
+
+  /// No description provided for @att_req_no_onduty_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'No On-Duty requests submitted yet.'**
+  String get att_req_no_onduty_requests;
+
+  /// No description provided for @att_req_onduty_label.
+  ///
+  /// In en, this message translates to:
+  /// **'On-Duty {id}'**
+  String att_req_onduty_label(Object id);
+
+  /// No description provided for @att_req_grace_reg_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace & Regularisation'**
+  String get att_req_grace_reg_title;
+
+  /// No description provided for @att_req_tab_grace.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace Request'**
+  String get att_req_tab_grace;
+
+  /// No description provided for @att_req_tab_reg.
+  ///
+  /// In en, this message translates to:
+  /// **'Regularisation'**
+  String get att_req_tab_reg;
+
+  /// No description provided for @att_req_grace_details.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace Details'**
+  String get att_req_grace_details;
+
+  /// No description provided for @att_req_eligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Eligible'**
+  String get att_req_eligible;
+
+  /// No description provided for @att_req_expected_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected In'**
+  String get att_req_expected_in;
+
+  /// No description provided for @att_req_expected_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected Out'**
+  String get att_req_expected_out;
+
+  /// No description provided for @att_req_actual_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual In'**
+  String get att_req_actual_in;
+
+  /// No description provided for @att_req_actual_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Actual Out'**
+  String get att_req_actual_out;
+
+  /// No description provided for @att_req_late_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Late Duration'**
+  String get att_req_late_duration;
+
+  /// No description provided for @att_req_early_out_duration.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Out Duration'**
+  String get att_req_early_out_duration;
+
+  /// No description provided for @att_req_grace_period.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace Period'**
+  String get att_req_grace_period;
+
+  /// No description provided for @att_req_apply_grace_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Grace Request'**
+  String get att_req_apply_grace_title;
+
+  /// No description provided for @att_req_late_in.
+  ///
+  /// In en, this message translates to:
+  /// **'Late In'**
+  String get att_req_late_in;
+
+  /// No description provided for @att_req_early_out.
+  ///
+  /// In en, this message translates to:
+  /// **'Early Out'**
+  String get att_req_early_out;
+
+  /// No description provided for @att_req_grace_dup_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'A {type} request already exists for {date} (Status: {status}).'**
+  String att_req_grace_dup_msg(Object date, Object status, Object type);
+
+  /// No description provided for @att_req_grace_unable_verify.
+  ///
+  /// In en, this message translates to:
+  /// **'Unable to verify grace eligibility for {date}.'**
+  String att_req_grace_unable_verify(Object date);
+
+  /// No description provided for @att_req_grace_late_not_eligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Late minutes ({mins}m) do not exceed the applicable grace period ({grace}m).'**
+  String att_req_grace_late_not_eligible(Object grace, Object mins);
+
+  /// No description provided for @att_req_grace_early_not_eligible.
+  ///
+  /// In en, this message translates to:
+  /// **'Early-out minutes ({mins}m) do not exceed the applicable grace period ({grace}m).'**
+  String att_req_grace_early_not_eligible(Object grace, Object mins);
+
+  /// No description provided for @att_req_grace_reason_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for grace request'**
+  String get att_req_grace_reason_hint;
+
+  /// No description provided for @att_req_checking_eligibility.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking Eligibility...'**
+  String get att_req_checking_eligibility;
+
+  /// No description provided for @att_req_submit_grace.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Grace Request'**
+  String get att_req_submit_grace;
+
+  /// No description provided for @att_req_my_grace_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'My Grace Requests'**
+  String get att_req_my_grace_requests;
+
+  /// No description provided for @att_req_no_grace_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'No grace requests submitted yet.'**
+  String get att_req_no_grace_requests;
+
+  /// No description provided for @att_req_apply_reg_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Attendance Regularisation'**
+  String get att_req_apply_reg_title;
+
+  /// No description provided for @att_req_half_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Half Day'**
+  String get att_req_half_day;
+
+  /// No description provided for @att_req_half_day_sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Regularise first or second half only'**
+  String get att_req_half_day_sub;
+
+  /// No description provided for @att_req_first_half.
+  ///
+  /// In en, this message translates to:
+  /// **'First Half'**
+  String get att_req_first_half;
+
+  /// No description provided for @att_req_second_half.
+  ///
+  /// In en, this message translates to:
+  /// **'Second Half'**
+  String get att_req_second_half;
+
+  /// No description provided for @att_req_full_day.
+  ///
+  /// In en, this message translates to:
+  /// **'full-day'**
+  String get att_req_full_day;
+
+  /// No description provided for @att_req_reg_invalid_time.
+  ///
+  /// In en, this message translates to:
+  /// **'Check-Out time must be after Check-In time.'**
+  String get att_req_reg_invalid_time;
+
+  /// No description provided for @att_req_reg_dup_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'A {scope} regularisation request already exists for {date} (Status: {status}).'**
+  String att_req_reg_dup_msg(Object date, Object scope, Object status);
+
+  /// No description provided for @att_req_reg_reason_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reason for missed/incorrect punch'**
+  String get att_req_reg_reason_hint;
+
+  /// No description provided for @att_req_submit_reg.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Regularisation'**
+  String get att_req_submit_reg;
+
+  /// No description provided for @att_req_my_reg_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'My Regularisation Requests'**
+  String get att_req_my_reg_requests;
+
+  /// No description provided for @att_req_no_reg_requests.
+  ///
+  /// In en, this message translates to:
+  /// **'No regularisation requests submitted yet.'**
+  String get att_req_no_reg_requests;
+
+  /// No description provided for @home_search_hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search..'**
+  String get home_search_hint;
+
+  /// No description provided for @home_avg_per_day.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg {hours}h / day'**
+  String home_avg_per_day(Object hours);
+
+  /// No description provided for @home_attendance_calendar_link.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance Calendar →'**
+  String get home_attendance_calendar_link;
+
+  /// No description provided for @home_action_apply_track.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply & Track'**
+  String get home_action_apply_track;
+
+  /// No description provided for @home_action_attendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get home_action_attendance;
+
+  /// No description provided for @home_action_daily_monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily / Monthly'**
+  String get home_action_daily_monthly;
+
+  /// No description provided for @home_action_grace_reg.
+  ///
+  /// In en, this message translates to:
+  /// **'Grace & Reg.'**
+  String get home_action_grace_reg;
+
+  /// No description provided for @home_action_late_early.
+  ///
+  /// In en, this message translates to:
+  /// **'Late / Early Out'**
+  String get home_action_late_early;
+
+  /// No description provided for @home_action_ot_onduty.
+  ///
+  /// In en, this message translates to:
+  /// **'OT & On-Duty'**
+  String get home_action_ot_onduty;
+
+  /// No description provided for @home_action_extra_hours.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Hours'**
+  String get home_action_extra_hours;
+
+  /// No description provided for @home_action_holidays.
+  ///
+  /// In en, this message translates to:
+  /// **'Holidays'**
+  String get home_action_holidays;
+
+  /// No description provided for @home_action_hr_assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'HR Assistant'**
+  String get home_action_hr_assistant;
 }
 
 class _AppLocalizationsDelegate

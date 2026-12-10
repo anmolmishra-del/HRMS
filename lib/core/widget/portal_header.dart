@@ -264,7 +264,7 @@ class _PortalHeaderState extends State<PortalHeader> {
                 CustomSearchBar(
                   controller: widget.searchController,
                   onChanged: widget.onSearchChanged,
-                  hintText: 'Search..',
+                  hintText: AppLocalizations.of(context)?.home_search_hint ?? 'Search..',
                 ),
               ],
             ],

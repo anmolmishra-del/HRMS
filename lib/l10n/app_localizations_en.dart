@@ -1875,4 +1875,354 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get help_desk => 'Help Desk';
+
+  @override
+  String get att_req_status_approved => 'Approved';
+
+  @override
+  String get att_req_status_rejected => 'Rejected';
+
+  @override
+  String get att_req_status_pending => 'Pending';
+
+  @override
+  String get att_req_status_canceled => 'Canceled';
+
+  @override
+  String get att_req_status_draft => 'Draft';
+
+  @override
+  String get att_req_already_applied => 'Already Applied';
+
+  @override
+  String get att_req_reason_required => 'Reason is required';
+
+  @override
+  String get att_req_checking => 'Checking...';
+
+  @override
+  String att_req_approver_prefix(Object name) {
+    return 'Approver: $name';
+  }
+
+  @override
+  String att_req_rejected_prefix(Object reason) {
+    return 'Rejected: $reason';
+  }
+
+  @override
+  String get att_req_check_in => 'Check In';
+
+  @override
+  String get att_req_check_out => 'Check Out';
+
+  @override
+  String get att_req_ot_onduty_title => 'Overtime & On-Duty';
+
+  @override
+  String get att_req_tab_overtime => 'Overtime (OT)';
+
+  @override
+  String get att_req_tab_onduty => 'On-Duty';
+
+  @override
+  String get att_req_ot_summary => 'Overtime Summary';
+
+  @override
+  String get att_req_ot_eligible => 'OT Eligible';
+
+  @override
+  String get att_req_not_eligible => 'Not Eligible';
+
+  @override
+  String att_req_worked_hrs_label(Object hours) {
+    return 'Worked: $hours hrs';
+  }
+
+  @override
+  String att_req_ot_threshold_label(Object hours) {
+    return 'OT Threshold: $hours hrs';
+  }
+
+  @override
+  String get att_req_ot_calculating =>
+      'Calculating shift and overtime eligibility...';
+
+  @override
+  String att_req_ot_eligible_desc(Object ot, Object shift) {
+    return 'Eligible for $ot hrs overtime (beyond $shift shift).';
+  }
+
+  @override
+  String get att_req_ot_no_attendance =>
+      'No attendance recorded for this date.';
+
+  @override
+  String att_req_ot_need_more(Object minOt, Object remaining) {
+    return 'Need $remaining more hrs to qualify (min ${minOt}h extra).';
+  }
+
+  @override
+  String get att_req_worked_hours => 'Worked Hours';
+
+  @override
+  String get att_req_shift_hours => 'Shift Hours';
+
+  @override
+  String get att_req_min_ot_hours => 'Min OT Hours';
+
+  @override
+  String get att_req_eligible_ot => 'Eligible OT';
+
+  @override
+  String get att_req_apply_ot_title => 'Apply for Overtime (Extra Hours)';
+
+  @override
+  String get att_req_attendance_date => 'Attendance Date';
+
+  @override
+  String att_req_ot_dup_msg(Object date, Object status) {
+    return 'Overtime already applied for $date (Status: $status).';
+  }
+
+  @override
+  String att_req_ot_not_eligible_msg(Object minOt, Object shift) {
+    return 'Not eligible: minimum $minOt extra hours beyond $shift shift required.';
+  }
+
+  @override
+  String get att_req_ot_reason_hint => 'Overtime work details / reason';
+
+  @override
+  String get att_req_submit_ot => 'Submit Overtime Request';
+
+  @override
+  String get att_req_my_ot_requests => 'My Overtime Requests';
+
+  @override
+  String get att_req_no_ot_requests => 'No overtime requests submitted yet.';
+
+  @override
+  String get att_req_ot_hours => 'OT Hours';
+
+  @override
+  String get att_req_worked => 'Worked';
+
+  @override
+  String get att_req_ot_limit => 'OT Limit';
+
+  @override
+  String att_req_shift_min_ot(Object minOt, Object shift) {
+    return 'Shift ${shift}h • Min OT ${minOt}h';
+  }
+
+  @override
+  String att_req_in_prefix(Object time) {
+    return 'In: $time';
+  }
+
+  @override
+  String att_req_out_prefix(Object time) {
+    return 'Out: $time';
+  }
+
+  @override
+  String get att_req_apply_onduty_title => 'Apply for On-Duty';
+
+  @override
+  String get att_req_start_date => 'Start Date';
+
+  @override
+  String get att_req_end_date => 'End Date';
+
+  @override
+  String get att_req_start_time => 'Start Time';
+
+  @override
+  String get att_req_end_time => 'End Time';
+
+  @override
+  String get att_req_onduty_invalid_range =>
+      'End date/time must be after start date/time.';
+
+  @override
+  String att_req_onduty_overlap_msg(Object id, Object status) {
+    return 'Overlapping On-Duty request $id already exists ($status).';
+  }
+
+  @override
+  String get att_req_onduty_reason_hint =>
+      'On-Duty purpose / client / location';
+
+  @override
+  String get att_req_submit_onduty => 'Submit On-Duty Request';
+
+  @override
+  String get att_req_my_onduty_requests => 'My On-Duty Requests';
+
+  @override
+  String get att_req_no_onduty_requests => 'No On-Duty requests submitted yet.';
+
+  @override
+  String att_req_onduty_label(Object id) {
+    return 'On-Duty $id';
+  }
+
+  @override
+  String get att_req_grace_reg_title => 'Grace & Regularisation';
+
+  @override
+  String get att_req_tab_grace => 'Grace Request';
+
+  @override
+  String get att_req_tab_reg => 'Regularisation';
+
+  @override
+  String get att_req_grace_details => 'Grace Details';
+
+  @override
+  String get att_req_eligible => 'Eligible';
+
+  @override
+  String get att_req_expected_in => 'Expected In';
+
+  @override
+  String get att_req_expected_out => 'Expected Out';
+
+  @override
+  String get att_req_actual_in => 'Actual In';
+
+  @override
+  String get att_req_actual_out => 'Actual Out';
+
+  @override
+  String get att_req_late_duration => 'Late Duration';
+
+  @override
+  String get att_req_early_out_duration => 'Early Out Duration';
+
+  @override
+  String get att_req_grace_period => 'Grace Period';
+
+  @override
+  String get att_req_apply_grace_title => 'Apply Grace Request';
+
+  @override
+  String get att_req_late_in => 'Late In';
+
+  @override
+  String get att_req_early_out => 'Early Out';
+
+  @override
+  String att_req_grace_dup_msg(Object date, Object status, Object type) {
+    return 'A $type request already exists for $date (Status: $status).';
+  }
+
+  @override
+  String att_req_grace_unable_verify(Object date) {
+    return 'Unable to verify grace eligibility for $date.';
+  }
+
+  @override
+  String att_req_grace_late_not_eligible(Object grace, Object mins) {
+    return 'Late minutes (${mins}m) do not exceed the applicable grace period (${grace}m).';
+  }
+
+  @override
+  String att_req_grace_early_not_eligible(Object grace, Object mins) {
+    return 'Early-out minutes (${mins}m) do not exceed the applicable grace period (${grace}m).';
+  }
+
+  @override
+  String get att_req_grace_reason_hint => 'Reason for grace request';
+
+  @override
+  String get att_req_checking_eligibility => 'Checking Eligibility...';
+
+  @override
+  String get att_req_submit_grace => 'Submit Grace Request';
+
+  @override
+  String get att_req_my_grace_requests => 'My Grace Requests';
+
+  @override
+  String get att_req_no_grace_requests => 'No grace requests submitted yet.';
+
+  @override
+  String get att_req_apply_reg_title => 'Apply Attendance Regularisation';
+
+  @override
+  String get att_req_half_day => 'Half Day';
+
+  @override
+  String get att_req_half_day_sub => 'Regularise first or second half only';
+
+  @override
+  String get att_req_first_half => 'First Half';
+
+  @override
+  String get att_req_second_half => 'Second Half';
+
+  @override
+  String get att_req_full_day => 'full-day';
+
+  @override
+  String get att_req_reg_invalid_time =>
+      'Check-Out time must be after Check-In time.';
+
+  @override
+  String att_req_reg_dup_msg(Object date, Object scope, Object status) {
+    return 'A $scope regularisation request already exists for $date (Status: $status).';
+  }
+
+  @override
+  String get att_req_reg_reason_hint => 'Reason for missed/incorrect punch';
+
+  @override
+  String get att_req_submit_reg => 'Submit Regularisation';
+
+  @override
+  String get att_req_my_reg_requests => 'My Regularisation Requests';
+
+  @override
+  String get att_req_no_reg_requests =>
+      'No regularisation requests submitted yet.';
+
+  @override
+  String get home_search_hint => 'Search..';
+
+  @override
+  String home_avg_per_day(Object hours) {
+    return 'Avg ${hours}h / day';
+  }
+
+  @override
+  String get home_attendance_calendar_link => 'Attendance Calendar →';
+
+  @override
+  String get home_action_apply_track => 'Apply & Track';
+
+  @override
+  String get home_action_attendance => 'Attendance';
+
+  @override
+  String get home_action_daily_monthly => 'Daily / Monthly';
+
+  @override
+  String get home_action_grace_reg => 'Grace & Reg.';
+
+  @override
+  String get home_action_late_early => 'Late / Early Out';
+
+  @override
+  String get home_action_ot_onduty => 'OT & On-Duty';
+
+  @override
+  String get home_action_extra_hours => 'Extra Hours';
+
+  @override
+  String get home_action_holidays => 'Holidays';
+
+  @override
+  String get home_action_hr_assistant => 'HR Assistant';
 }

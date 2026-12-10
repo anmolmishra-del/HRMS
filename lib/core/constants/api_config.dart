@@ -43,6 +43,13 @@ class ApiConfig {
       baseUrl: 'https://test.srivyn.in/',
       dbName: 'srivyn_test',
     ),
+     EnvironmentConfig(
+      key: 'loca',
+      name: 'Local Development',
+      keywords: ['loca', 'dev', 'localhost'],
+      baseUrl: 'http://192.168.88.52:2001/',
+      dbName: 'srivyn_uat_dump_12_26_db',
+    ),
   ];
 
   static EnvironmentConfig _currentEnvironment = environments[1];

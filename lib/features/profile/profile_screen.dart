@@ -61,8 +61,6 @@ class ProfileScreen extends StatelessWidget {
 
           return SafeArea(
             top: false,
-            left: false,
-            right: false,
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
               child: Column(
@@ -213,17 +211,16 @@ class ProfileScreen extends StatelessWidget {
                   // ---------- MAIN CONTENT CARDS (overlaps curved header cleanly) ----------
                   Transform.translate(
                     offset: const Offset(0, -24),
-                    child: Container(
-                      constraints: const BoxConstraints(
-                        maxWidth: ResponsiveUtil.maxProfileContentWidth,
-                      ),
-                      padding: EdgeInsets.fromLTRB(
-                        ResponsiveUtil.horizontalPadding(context),
-                        0,
-                        ResponsiveUtil.horizontalPadding(context),
-                        12,
-                      ),
-                      child: Column(
+                    child: ResponsiveUtil.buildConstrained(
+                      context,
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(
+                          ResponsiveUtil.horizontalPadding(context),
+                          0,
+                          ResponsiveUtil.horizontalPadding(context),
+                          12,
+                        ),
+                        child: Column(
                         children: [
                           // ---------- USER INFO CARD ----------
                           _ProfileCard(
@@ -784,6 +781,7 @@ class ProfileScreen extends StatelessWidget {
                           // const SizedBox(height: 10),
                         ],
                       ),
+                    ),
                     ),
                   ),
                 ],

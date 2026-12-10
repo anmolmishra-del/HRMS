@@ -310,12 +310,12 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       // {'title': l10n.events_list, 'route': Routes.events, 'icon': Icons.event_available},
       // {'title': l10n.projects, 'route': Routes.projects, 'icon': Icons.assignment},
       {
-        'title': 'Grace & Regularisation',
+        'title': l10n.att_req_grace_reg_title,
         'route': Routes.attendanceRequests,
         'icon': Icons.edit_calendar_rounded,
       },
       {
-        'title': 'Overtime & On-Duty',
+        'title': l10n.att_req_ot_onduty_title,
         'route': Routes.overtimeOnDuty,
         'icon': Icons.more_time_rounded,
       },
@@ -338,8 +338,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         body: SafeArea(
           top: false,
           bottom: false,
-          left: false,
-          right: false,
           child: RefreshIndicator(
             onRefresh: _handleRefresh,
             color: AppColors.brightBlue, // Matching the header color
@@ -432,22 +430,26 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
                                       ).textTheme.bodyLarge?.color,
                                     ),
                                   ),
-                                  TextButton(
-                                    style: TextButton.styleFrom(
-                                      padding: EdgeInsets.zero,
-                                      minimumSize: Size.zero,
-                                      tapTargetSize:
-                                          MaterialTapTargetSize.shrinkWrap,
-                                    ),
-                                    onPressed: () => Navigator.pushNamed(
-                                      context,
-                                      Routes.inOutReport,
-                                    ),
-                                    child: const Text(
-                                      'Attendance Calendar →',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
+                                  Flexible(
+                                    child: TextButton(
+                                      style: TextButton.styleFrom(
+                                        padding: EdgeInsets.zero,
+                                        minimumSize: Size.zero,
+                                        tapTargetSize:
+                                            MaterialTapTargetSize.shrinkWrap,
+                                      ),
+                                      onPressed: () => Navigator.pushNamed(
+                                        context,
+                                        Routes.inOutReport,
+                                      ),
+                                      child: Text(
+                                        l10n.home_attendance_calendar_link,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w700,
+                                        ),
                                       ),
                                     ),
                                   ),

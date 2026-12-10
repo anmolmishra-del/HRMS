@@ -224,12 +224,6 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
         body: Column(
           children: [
             Container(
-              padding: EdgeInsets.fromLTRB(
-                ResponsiveUtil.horizontalPadding(context),
-                MediaQuery.of(context).padding.top + 8,
-                ResponsiveUtil.horizontalPadding(context),
-                18,
-              ),
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   colors: [Color(0xFF1E1B4B), AppColors.indigo, AppColors.brightBlue],
@@ -241,21 +235,34 @@ class _ApplyLeaveScreenState extends State<ApplyLeaveScreen> {
                   bottomRight: Radius.circular(28),
                 ),
               ),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.close_rounded, color: Colors.white),
-                    onPressed: () => Navigator.pop(context),
+              child: SafeArea(
+                bottom: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    ResponsiveUtil.horizontalPadding(context),
+                    8,
+                    ResponsiveUtil.horizontalPadding(context),
+                    18,
                   ),
-                  Expanded(
-                    child: Text(
-                      l10n.request_time_off,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
-                    ),
+                  child: Row(
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.close_rounded, color: Colors.white),
+                        onPressed: () => Navigator.pop(context),
+                      ),
+                      Expanded(
+                        child: Text(
+                          l10n.request_time_off,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        ),
+                      ),
+                      const SizedBox(width: 48),
+                    ],
                   ),
-                  const SizedBox(width: 48),
-                ],
+                ),
               ),
             ),
             Expanded(

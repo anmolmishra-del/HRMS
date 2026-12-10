@@ -5,8 +5,10 @@ import 'package:flutter_app/core/utils/shared_pref.dart';
 import 'package:flutter_app/core/widget/loading_overlay.dart';
 import 'package:flutter_app/features/attendance/cubit/attendance_requests_cubit.dart';
 import 'package:flutter_app/features/attendance/cubit/attendance_requests_state.dart';
+import 'package:flutter_app/features/attendance/models/attendance_analytics_model.dart';
 import 'package:flutter_app/features/attendance/models/attendance_request_models.dart';
 import 'package:flutter_app/features/attendance/models/shift_models.dart';
+import 'package:flutter_app/l10n/app_localizations.dart';
 import 'package:flutter_app/network/odoo_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -125,12 +127,6 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
 
   Widget _buildHeader(BuildContext context, int pendingCount, bool isCompact) {
     return Container(
-      padding: EdgeInsets.fromLTRB(
-        ResponsiveUtil.horizontalPadding(context),
-        MediaQuery.of(context).padding.top + (isCompact ? 8 : 16),
-        ResponsiveUtil.horizontalPadding(context),
-        16,
-      ),
       decoration: const BoxDecoration(
         gradient: LinearGradient(
           colors: [AppColors.indigo, AppColors.brightBlue],
@@ -142,8 +138,17 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
           bottomRight: Radius.circular(28),
         ),
       ),
-      child: Column(
-        children: [
+      child: SafeArea(
+        bottom: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            ResponsiveUtil.horizontalPadding(context),
+            isCompact ? 6 : 10,
+            ResponsiveUtil.horizontalPadding(context),
+            16,
+          ),
+          child: Column(
+            children: [
           Row(
             children: [
               IconButton(
@@ -152,8 +157,10 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
               ),
               Expanded(
                 child: Text(
-                  'Grace & Regularisation',
+                  AppLocalizations.of(context)!.att_req_grace_reg_title,
                   textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: Colors.white,
                     fontSize: isCompact ? 16 : 19,
@@ -188,16 +195,30 @@ class _AttendanceRequestsPageState extends State<AttendanceRequestsPage>
                 fontWeight: FontWeight.bold,
                 fontSize: isCompact ? 11 : 12,
               ),
-              tabs: const [
-                Tab(text: 'Grace'),
-                Tab(text: 'Regularise'),
+              tabs: [
+                Tab(
+                  child: Text(
+                    AppLocalizations.of(context)!.att_req_tab_grace,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                Tab(
+                  child: Text(
+                    AppLocalizations.of(context)!.att_req_tab_reg,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
                 // Tab(
                 //   text: pendingCount > 0 ? 'Approvals ($pendingCount)' : 'Approvals',
                 // ),
               ],
             ),
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -228,17 +249,80 @@ class _GraceTabState extends State<_GraceTab> {
   final _reasonController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
 
+  bool _loadingDay = false;
+  AttendanceAnalyticsDay? _dayAnalytics;
+
   @override
   void initState() {
     super.initState();
     _selectedDate = widget.initialDate ?? DateTime.now();
     _requestType = widget.initialGraceType ?? 'late_checkin';
+    _loadGraceDayDetails(_selectedDate);
   }
 
   @override
   void dispose() {
     _reasonController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadGraceDayDetails(DateTime date) async {
+    if (mounted) setState(() => _loadingDay = true);
+    try {
+      final prefs = SharedPref();
+      final sobj = await prefs.getObject('session');
+      final baseUrl = await prefs.getString('baseUrl');
+      final empData = await prefs.getObject('employee_data');
+      if (sobj == null || baseUrl == null || empData == null) {
+        if (mounted) setState(() => _loadingDay = false);
+        return;
+      }
+
+      final empId = empData['id'] is int
+          ? empData['id'] as int
+          : int.tryParse(empData['id'].toString()) ?? 0;
+
+      final odoo = OdooService(baseUrl, session: OdooSession.fromJson(sobj));
+      try {
+        final list = await odoo.fetchAttendanceAnalytics(
+          employeeId: empId,
+          fromDate: date,
+          toDate: date,
+        );
+        if (mounted) {
+          setState(() {
+            _dayAnalytics = list.isNotEmpty
+                ? AttendanceAnalyticsDay.fromJson(list.first)
+                : null;
+            _loadingDay = false;
+          });
+        }
+      } finally {
+        odoo.close();
+      }
+    } catch (_) {
+      if (mounted) setState(() => _loadingDay = false);
+    }
+  }
+
+  String _fmtMinsFromMidnight(double mins) {
+    if (mins <= 0) return '--';
+    final total = mins.round();
+    final h24 = (total ~/ 60) % 24;
+    final m = total % 60;
+    final period = h24 >= 12 ? 'PM' : 'AM';
+    final h12 = h24 == 0 ? 12 : (h24 > 12 ? h24 - 12 : h24);
+    return '${h12.toString().padLeft(2, '0')}:${m.toString().padLeft(2, '0')} $period';
+  }
+
+  String _fmtUtcTime(String? utcStr) {
+    if (utcStr == null || utcStr.isEmpty) return '--';
+    try {
+      final dt = DateTime.parse('${utcStr.replaceAll(' ', 'T')}Z').toLocal();
+      return DateFormat('hh:mm a').format(dt);
+    } catch (_) {
+      return utcStr;
+    }
   }
 
   @override
@@ -249,10 +333,12 @@ class _GraceTabState extends State<_GraceTab> {
       child: ListView(
         padding: EdgeInsets.all(pad),
         children: [
+          _buildGraceDetailsCard(context),
+          const SizedBox(height: 14),
           _buildGraceForm(context),
           const SizedBox(height: 24),
           Text(
-            'My Grace Requests',
+            AppLocalizations.of(context)!.att_req_my_grace_requests,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -264,7 +350,7 @@ class _GraceTabState extends State<_GraceTab> {
               widget.state.myGraceRequests.isEmpty)
             const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
           else if (widget.state.myGraceRequests.isEmpty)
-            _emptyBox(context, 'No grace requests submitted yet.')
+            _emptyBox(context, AppLocalizations.of(context)!.att_req_no_grace_requests)
           else
             ...widget.state.myGraceRequests.map((req) => _GraceCard(request: req)),
         ],
@@ -272,7 +358,155 @@ class _GraceTabState extends State<_GraceTab> {
     );
   }
 
+  Widget _buildGraceDetailsCard(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final d = _dayAnalytics;
+    final isLateType = _requestType == 'late_checkin';
+    final isEligible = d == null
+        ? false
+        : (isLateType
+            ? d.lateMinutes > d.applicableLateGrace
+            : d.earlyOutMinutes > d.applicableEarlyGrace);
+
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: _cardDecoration(context),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.att_req_grace_details,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: (isEligible ? AppColors.successGreen : AppColors.orange)
+                        .withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Text(
+                    _loadingDay
+                        ? l10n.att_req_checking
+                        : (isEligible ? l10n.att_req_eligible : l10n.att_req_not_eligible),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.bold,
+                      color: isEligible ? AppColors.successGreen : AppColors.orange,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          if (_loadingDay) ...[
+            const SizedBox(height: 8),
+            const LinearProgressIndicator(minHeight: 2),
+          ],
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(
+                child: _GraceDetailItem(
+                  isLateType ? l10n.att_req_expected_in : l10n.att_req_expected_out,
+                  d == null
+                      ? '--'
+                      : _fmtMinsFromMidnight(
+                          isLateType ? d.expectedCheckIn : d.expectedCheckOut,
+                        ),
+                ),
+              ),
+              Expanded(
+                child: _GraceDetailItem(
+                  isLateType ? l10n.att_req_actual_in : l10n.att_req_actual_out,
+                  _fmtUtcTime(isLateType ? d?.minCheckIn : d?.maxCheckOut),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              Expanded(
+                child: _GraceDetailItem(
+                  isLateType ? l10n.att_req_late_duration : l10n.att_req_early_out_duration,
+                  d == null
+                      ? '--'
+                      : (isLateType
+                          ? (d.lateTime ?? '${d.lateMinutes.round()}m')
+                          : (d.earlyOutTime ?? '${d.earlyOutMinutes.round()}m')),
+                  highlight: isEligible ? AppColors.orange : null,
+                ),
+              ),
+              Expanded(
+                child: _GraceDetailItem(
+                  l10n.att_req_grace_period,
+                  d == null
+                      ? '--'
+                      : '${isLateType ? d.applicableLateGrace : d.applicableEarlyGrace} mins',
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildGraceForm(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    final selectedDateKey = DateFormat('yyyy-MM-dd').format(_selectedDate);
+    final existingGrace = widget.state.myGraceRequests
+        .where(
+          (r) =>
+              r.attendanceDate == selectedDateKey &&
+              r.requestType == _requestType,
+        )
+        .firstOrNull;
+    final d = _dayAnalytics;
+    final isLateType = _requestType == 'late_checkin';
+    final isEligible = d == null
+        ? false
+        : (isLateType
+            ? d.lateMinutes > d.applicableLateGrace
+            : d.earlyOutMinutes > d.applicableEarlyGrace);
+
+    String? blockMessage;
+    if (existingGrace != null) {
+      final typeLabel = existingGrace.requestType == 'late_checkin'
+          ? l10n.att_req_late_in
+          : l10n.att_req_early_out;
+      blockMessage = l10n.att_req_grace_dup_msg(
+        typeLabel,
+        selectedDateKey,
+        _localizedRegStatus(l10n, existingGrace.state),
+      );
+    } else if (!_loadingDay && !isEligible) {
+      blockMessage = d == null
+          ? l10n.att_req_grace_unable_verify(selectedDateKey)
+          : (isLateType
+              ? l10n.att_req_grace_late_not_eligible(
+                  d.lateMinutes.toString(),
+                  d.applicableLateGrace.toString(),
+                )
+              : l10n.att_req_grace_early_not_eligible(
+                  d.earlyOutMinutes.toString(),
+                  d.applicableEarlyGrace.toString(),
+                ));
+    }
+
+    final canSubmit = existingGrace == null && !_loadingDay && isEligible;
+
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _cardDecoration(context),
@@ -281,16 +515,16 @@ class _GraceTabState extends State<_GraceTab> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              'Apply Grace Request',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+            Text(
+              l10n.att_req_apply_grace_title,
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Row(
               children: [
                 Expanded(
                   child: _ChoicePill(
-                    label: 'Late Check-In',
+                    label: l10n.att_req_late_in,
                     selected: _requestType == 'late_checkin',
                     onTap: () => setState(() => _requestType = 'late_checkin'),
                   ),
@@ -298,7 +532,7 @@ class _GraceTabState extends State<_GraceTab> {
                 const SizedBox(width: 10),
                 Expanded(
                   child: _ChoicePill(
-                    label: 'Early Check-Out',
+                    label: l10n.att_req_early_out,
                     selected: _requestType == 'early_checkout',
                     onTap: () => setState(() => _requestType = 'early_checkout'),
                   ),
@@ -307,39 +541,61 @@ class _GraceTabState extends State<_GraceTab> {
             ),
             const SizedBox(height: 12),
             _DatePickerField(
-              label: 'Attendance Date',
+              label: l10n.att_req_attendance_date,
               date: _selectedDate,
-              onPicked: (d) => setState(() => _selectedDate = d),
+              onPicked: (d) {
+                setState(() => _selectedDate = d);
+                _loadGraceDayDetails(d);
+              },
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _reasonController,
               maxLines: 2,
-              decoration: _inputDecoration(context, 'Reason for grace request'),
+              decoration: _inputDecoration(context, l10n.att_req_grace_reason_hint),
               validator: (v) =>
-                  v == null || v.trim().isEmpty ? 'Reason is required' : null,
+                  v == null || v.trim().isEmpty ? l10n.att_req_reason_required : null,
             ),
+            if (blockMessage != null) ...[
+              const SizedBox(height: 12),
+              _ValidationBanner(
+                message: blockMessage,
+                isDuplicate: existingGrace != null,
+              ),
+            ],
             const SizedBox(height: 14),
             SizedBox(
               width: double.infinity,
               height: 46,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.indigo,
+                  backgroundColor:
+                      canSubmit ? AppColors.indigo : Colors.grey.shade400,
                   foregroundColor: Colors.white,
+                  disabledBackgroundColor: Colors.grey.shade300,
+                  disabledForegroundColor: Colors.grey.shade600,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                 ),
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    context.read<AttendanceRequestsCubit>().submitGraceRequest(
-                          requestType: _requestType,
-                          attendanceDate: DateFormat('yyyy-MM-dd').format(_selectedDate),
-                          reason: _reasonController.text.trim(),
-                        );
-                    _reasonController.clear();
-                  }
-                },
-                child: const Text('Submit Grace Request', style: TextStyle(fontWeight: FontWeight.bold)),
+                onPressed: canSubmit
+                    ? () {
+                        if (_formKey.currentState!.validate()) {
+                          context.read<AttendanceRequestsCubit>().submitGraceRequest(
+                                requestType: _requestType,
+                                attendanceDate: selectedDateKey,
+                                reason: _reasonController.text.trim(),
+                              );
+                          _reasonController.clear();
+                        }
+                      }
+                    : null,
+                child: Text(
+                  existingGrace != null
+                      ? l10n.att_req_already_applied
+                      : (_loadingDay ? l10n.att_req_checking_eligibility : l10n.att_req_submit_grace),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
               ),
             ),
           ],
@@ -468,7 +724,38 @@ class _RegularisationTabState extends State<_RegularisationTab> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final pad = ResponsiveUtil.horizontalPadding(context);
+    final selectedDateKey = DateFormat('yyyy-MM-dd').format(_selectedDate);
+    final checkInMinutes = _checkInTime.hour * 60 + _checkInTime.minute;
+    final checkOutMinutes = _checkOutTime.hour * 60 + _checkOutTime.minute;
+    final isInvalidTimeOrder = checkOutMinutes <= checkInMinutes;
+
+    final duplicateReg = widget.state.myRegularisations.where((r) {
+      if (r.attendanceDate != selectedDateKey) return false;
+      if (r.state.toLowerCase() == 'rejected') return false;
+      if (!_isHalfDay || !r.isHalfDay) return true;
+      return r.halfDayPeriod == _halfDayPeriod;
+    }).firstOrNull;
+
+    String? blockMessage;
+    if (isInvalidTimeOrder) {
+      blockMessage = l10n.att_req_reg_invalid_time;
+    } else if (duplicateReg != null) {
+      final scopeLabel = !duplicateReg.isHalfDay
+          ? l10n.att_req_full_day
+          : (duplicateReg.halfDayPeriod == 'second_half'
+              ? l10n.att_req_second_half
+              : l10n.att_req_first_half);
+      blockMessage = l10n.att_req_reg_dup_msg(
+        scopeLabel,
+        selectedDateKey,
+        _localizedRegStatus(l10n, duplicateReg.state),
+      );
+    }
+
+    final canSubmit = !isInvalidTimeOrder && duplicateReg == null;
+
     return RefreshIndicator(
       onRefresh: () => context.read<AttendanceRequestsCubit>().fetchAllRequests(),
       child: ListView(
@@ -482,13 +769,13 @@ class _RegularisationTabState extends State<_RegularisationTab> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Request Attendance Regularisation',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                  Text(
+                    l10n.att_req_apply_reg_title,
+                    style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
                   _DatePickerField(
-                    label: 'Attendance Date',
+                    label: l10n.att_req_attendance_date,
                     date: _selectedDate,
                     onPicked: (d) {
                       setState(() => _selectedDate = d);
@@ -511,7 +798,7 @@ class _RegularisationTabState extends State<_RegularisationTab> {
                     children: [
                       Expanded(
                         child: _TimePickerField(
-                          label: 'Check-In',
+                          label: l10n.att_req_check_in,
                           time: _checkInTime,
                           onPicked: (t) => setState(() => _checkInTime = t),
                         ),
@@ -519,7 +806,7 @@ class _RegularisationTabState extends State<_RegularisationTab> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: _TimePickerField(
-                          label: 'Check-Out',
+                          label: l10n.att_req_check_out,
                           time: _checkOutTime,
                           onPicked: (t) => setState(() => _checkOutTime = t),
                         ),
@@ -531,7 +818,14 @@ class _RegularisationTabState extends State<_RegularisationTab> {
                     type: MaterialType.transparency,
                     child: SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Half-Day Regularisation', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                      title: Text(
+                        l10n.att_req_half_day,
+                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(
+                        l10n.att_req_half_day_sub,
+                        style: const TextStyle(fontSize: 11),
+                      ),
                       value: _isHalfDay,
                       activeThumbColor: AppColors.indigo,
                       onChanged: (v) {
@@ -545,7 +839,7 @@ class _RegularisationTabState extends State<_RegularisationTab> {
                       children: [
                         Expanded(
                           child: _ChoicePill(
-                            label: 'First Half',
+                            label: l10n.att_req_first_half,
                             selected: _halfDayPeriod == 'first_half',
                             onTap: () {
                               setState(() => _halfDayPeriod = 'first_half');
@@ -556,7 +850,7 @@ class _RegularisationTabState extends State<_RegularisationTab> {
                         const SizedBox(width: 10),
                         Expanded(
                           child: _ChoicePill(
-                            label: 'Second Half',
+                            label: l10n.att_req_second_half,
                             selected: _halfDayPeriod == 'second_half',
                             onTap: () {
                               setState(() => _halfDayPeriod = 'second_half');
@@ -571,34 +865,53 @@ class _RegularisationTabState extends State<_RegularisationTab> {
                   TextFormField(
                     controller: _reasonController,
                     maxLines: 2,
-                    decoration: _inputDecoration(context, 'Reason for missed/incorrect punch'),
+                    decoration: _inputDecoration(context, l10n.att_req_reg_reason_hint),
                     validator: (v) =>
-                        v == null || v.trim().isEmpty ? 'Reason is required' : null,
+                        v == null || v.trim().isEmpty ? l10n.att_req_reason_required : null,
                   ),
+                  if (blockMessage != null) ...[
+                    const SizedBox(height: 12),
+                    _ValidationBanner(
+                      message: blockMessage,
+                      isDuplicate: duplicateReg != null,
+                    ),
+                  ],
                   const SizedBox(height: 14),
                   SizedBox(
                     width: double.infinity,
                     height: 46,
                     child: ElevatedButton(
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.indigo,
+                        backgroundColor:
+                            canSubmit ? AppColors.indigo : Colors.grey.shade400,
                         foregroundColor: Colors.white,
+                        disabledBackgroundColor: Colors.grey.shade300,
+                        disabledForegroundColor: Colors.grey.shade600,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                       ),
-                      onPressed: () {
-                        if (_formKey.currentState!.validate()) {
-                          context.read<AttendanceRequestsCubit>().submitRegularisation(
-                                attendanceDate: DateFormat('yyyy-MM-dd').format(_selectedDate),
-                                checkInUtc: _toOdooUtc(_selectedDate, _checkInTime),
-                                checkOutUtc: _toOdooUtc(_selectedDate, _checkOutTime),
-                                reason: _reasonController.text.trim(),
-                                isHalfDay: _isHalfDay,
-                                halfDayPeriod: _isHalfDay ? _halfDayPeriod : null,
-                              );
-                          _reasonController.clear();
-                        }
-                      },
-                      child: const Text('Submit Regularisation', style: TextStyle(fontWeight: FontWeight.bold)),
+                      onPressed: canSubmit
+                          ? () {
+                              if (_formKey.currentState!.validate()) {
+                                context.read<AttendanceRequestsCubit>().submitRegularisation(
+                                      attendanceDate: selectedDateKey,
+                                      checkInUtc: _toOdooUtc(_selectedDate, _checkInTime),
+                                      checkOutUtc: _toOdooUtc(_selectedDate, _checkOutTime),
+                                      reason: _reasonController.text.trim(),
+                                      isHalfDay: _isHalfDay,
+                                      halfDayPeriod: _isHalfDay ? _halfDayPeriod : null,
+                                    );
+                                _reasonController.clear();
+                              }
+                            }
+                          : null,
+                      child: Text(
+                        duplicateReg != null
+                            ? l10n.att_req_already_applied
+                            : l10n.att_req_submit_reg,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
                     ),
                   ),
                 ],
@@ -607,7 +920,7 @@ class _RegularisationTabState extends State<_RegularisationTab> {
           ),
           const SizedBox(height: 24),
           Text(
-            'My Regularisation Requests',
+            l10n.att_req_my_reg_requests,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -615,8 +928,11 @@ class _RegularisationTabState extends State<_RegularisationTab> {
             ),
           ),
           const SizedBox(height: 12),
-          if (widget.state.myRegularisations.isEmpty)
-            _emptyBox(context, 'No regularisation requests found.')
+          if (widget.state.status == AttendanceRequestsStatus.loading &&
+              widget.state.myRegularisations.isEmpty)
+            const Center(child: Padding(padding: EdgeInsets.all(24), child: CircularProgressIndicator()))
+          else if (widget.state.myRegularisations.isEmpty)
+            _emptyBox(context, l10n.att_req_no_reg_requests)
           else
             ...widget.state.myRegularisations
                 .map((req) => _RegularisationCard(request: req)),
@@ -904,24 +1220,20 @@ class _StateBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     Color color;
-    String label;
     switch (state) {
       case 'approved':
         color = AppColors.successGreen;
-        label = 'Approved';
         break;
       case 'rejected':
         color = AppColors.dangerRed;
-        label = 'Rejected';
         break;
       case 'submitted':
         color = AppColors.orange;
-        label = 'Pending';
         break;
       default:
         color = Colors.grey;
-        label = state.toUpperCase();
     }
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -930,8 +1242,63 @@ class _StateBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
-        label,
+        _localizedRegStatus(l10n, state),
         style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold),
+      ),
+    );
+  }
+}
+
+String _localizedRegStatus(AppLocalizations l10n, String state) {
+  switch (state.toLowerCase()) {
+    case 'approved':
+      return l10n.att_req_status_approved;
+    case 'rejected':
+      return l10n.att_req_status_rejected;
+    case 'submitted':
+      return l10n.att_req_status_pending;
+    case 'canceled':
+      return l10n.att_req_status_canceled;
+    case 'draft':
+      return l10n.att_req_status_draft;
+    default:
+      return state.toUpperCase();
+  }
+}
+
+class _GraceDetailItem extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color? highlight;
+  const _GraceDetailItem(this.label, this.value, {this.highlight});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.w600,
+              color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.55),
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w700,
+              color: highlight ?? Theme.of(context).colorScheme.onSurface,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -958,12 +1325,17 @@ class _ChoicePill extends StatelessWidget {
             color: selected ? AppColors.indigo : Colors.grey.shade300,
           ),
         ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface,
-            fontSize: 12,
-            fontWeight: FontWeight.bold,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              color: selected ? Colors.white : Theme.of(context).colorScheme.onSurface,
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),
@@ -1069,4 +1441,51 @@ Widget _emptyBox(BuildContext context, String text) {
       style: TextStyle(color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.6)),
     ),
   );
+}
+
+class _ValidationBanner extends StatelessWidget {
+  final String message;
+  final bool isDuplicate;
+
+  const _ValidationBanner({
+    required this.message,
+    this.isDuplicate = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = isDuplicate ? const Color(0xFFB45309) : const Color(0xFFDC2626);
+    final bg = isDuplicate ? const Color(0xFFFEF3C7) : const Color(0xFFFEE2E2);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            isDuplicate ? Icons.info_outline_rounded : Icons.error_outline_rounded,
+            size: 18,
+            color: color,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w600,
+                color: color,
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
