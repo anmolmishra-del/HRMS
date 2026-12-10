@@ -387,7 +387,8 @@ class _BalanceSummary extends StatelessWidget {
               crossAxisCount: ResponsiveUtil.getCrossAxisCount(context, compact: 2, mobile: 2, tablet: 4),
               crossAxisSpacing: isCompact ? 8 : 12,
               mainAxisSpacing: isCompact ? 8 : 12,
-              childAspectRatio: isCompact ? 1.4 : (ResponsiveUtil.isTablet(context) ? 1.65 : 1.55),
+              mainAxisExtent: (isCompact ? 114.0 : 120.0) *
+                  MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.35),
             ),
             itemCount: leaveTypes.length,
             itemBuilder: (context, index) {
@@ -414,7 +415,7 @@ class _BalanceCard extends StatelessWidget {
     final ratio = maxL > 0 ? (type.remainingLeaves / maxL).clamp(0.0, 1.0) : 0.0;
 
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
@@ -493,6 +494,8 @@ class _BalanceCard extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 l10n.days_available,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 10,
                   color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.45),
